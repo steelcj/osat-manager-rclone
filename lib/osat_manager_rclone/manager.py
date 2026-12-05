@@ -227,7 +227,11 @@ class Manager:
 
     def health_check(self, binary: Path, version: str) -> None:
         expected = self.manifest["tool"]["reports"].format(version=version)
-        output = self.runner([str(binary), "version"])
+        # rclone creates its config directory whenever it runs, unless it is
+        # given a config file; this one, beside the binary in staging, never
+        # exists and goes when staging does, so the check leaves nothing.
+        config = binary.parent / "version-check.conf"
+        output = self.runner([str(binary), "version", "--config", str(config)])
         first = output.splitlines()[0].strip() if output.strip() else ""
         if first != expected:
             raise ManagerError(f"the binary reports {first!r}, not "

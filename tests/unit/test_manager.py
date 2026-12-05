@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from support import REPO, ManagerError, Sandbox, test_manifest
+from support import REPO, ManagerError, Sandbox, fake_runner, test_manifest
 
 from osat_manager_rclone.manifest import load_manifest
 
@@ -72,6 +72,19 @@ class Install(Sandbox):
         self.assertIn("not installed", str(caught.exception))
         self.assertEqual(manager.installed(), [])
 
+
+    def test_the_health_check_gives_rclone_a_config_file_that_never_exists(self):
+        calls = []
+
+        def runner(argv):
+            calls.append(argv)
+            return fake_runner(argv)
+        self.make_manager(runner=runner).install("1.76.0")
+        self.assertEqual(calls[0][1:3], ["version", "--config"])
+        config = Path(calls[0][3])
+        self.assertEqual(config.parent, Path(calls[0][0]).parent)
+        self.assertFalse(config.exists())
+        self.assertFalse(self.paths.staging.exists())
 
     def test_a_github_digest_that_disagrees_is_refused(self):
         self.net.digests["rclone-v1.76.0-linux-amd64.zip"] = "sha256:" + "0" * 64
