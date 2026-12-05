@@ -1,20 +1,20 @@
 ---
 title: Session File Names
 description: How files in the sessions directory are named, by creation time, repository, piece of work and kind of record, and what goes in their front matter.
-version: 0.1.6
+version: 0.1.7
 status: provisional
 path: lang/en/docs/sessions/README.md
-date: 2026-12-04
+date: 2026-12-05
 language: en-CA
 ---
 
 # Session File Names
 
-This directory holds the records of working sessions on <ai-name>-<repo-name> with: the plan and kickoff prompt that start a piece of work, and the reports written at each stop along the way.
+This directory holds the records of working sessions on <repo-name>, from the plan and kickoff prompt that start a piece of work to the reports written at each stop along the way.
 
 ## AI Collaborators
 
-`<ai-name>` represents the ai collaborators name and version. Preferred would be something like "opus-5.5" or  "gpt-6.2" 
+`<ai-name>` is the name and version of the AI model that collaborated on the work, in lower case, such as `opus-5.5` or `gpt-6.2`. The version keeps its dots, so `opus-5.5`, not `opus-5-5`; the dots are the one exception to separating words with hyphens.
 
 ## The pattern
 
@@ -35,7 +35,7 @@ For example:
 Written this way, an alphabetical listing of the directory is also in order of time. Pieces of work done in the same period interleave in that listing. To see one piece of work on its own, list it by name:
 
 ```sh
-ls en/docs/sessions/*-platforms-*
+ls lang/en/docs/sessions/*-platforms-*
 ```
 
 ### The timestamp
@@ -55,7 +55,7 @@ ls en/docs/sessions/*-platforms-*
 
 | Part          | Meaning                                                      | Example            |
 | :------------ | :----------------------------------------------------------- | :----------------- |
-| `<ai-name>`   | ai name and version "opus-5.5" or  "gpt-6.2"                 | `opus-5.5`         |
+| `<ai-name>`   | The AI model's name and version, dots kept                  | `opus-5.5`         |
 | `<repo-name>` | The repository, so a file still says where it belongs when it is copied elsewhere | `uc-node`          |
 | `<work>`      | A short name for the piece of work, the same in every file that belongs to it | `platforms`        |
 | `<kind>`      | What the file records                                        | `plan-and-kickoff` |
@@ -64,16 +64,16 @@ ls en/docs/sessions/*-platforms-*
 
 | Kind                    | What it holds                                                | Written by                                |
 | :---------------------- | :----------------------------------------------------------- | :---------------------------------------- |
-| `plan-and-kickoff`      | Where the repository stands, the plan in phases, and the kickoff prompt for ChatGPT Code | ChatGPT, in chat, before the work starts  |
-| `phase-<number>-prompt` | The prompt that starts one phase, with the decisions taken since the last report | ChatGPT, in chat, before the phase starts |
-| `phase-<number>-report` | What one phase changed, the checks it ran and their results, and what to know before the next phase | ChatGPT Code, at the end of that phase    |
+| `plan-and-kickoff`      | Where the repository stands, the plan in phases, and the kickoff prompt for the coding agent | The AI assistant, in chat, before the work starts  |
+| `phase-<number>-prompt` | The prompt that starts one phase, with the decisions taken since the last report | The AI assistant, in chat, before the phase starts |
+| `phase-<number>-report` | What one phase changed, the checks it ran and their results, and what to know before the next phase | The coding agent, at the end of that phase    |
 | `session`               | The record of a working session that is not split into phases | Whoever runs the session                  |
 
 Phase numbers are written as words, `phase-one`, `phase-two`, to match the headings inside the files.
 
 ## Making the timestamp
 
-Whoever creates the file, ChatGPT Code included, takes the timestamp from the workstation's clock at the moment the file is created:
+Whoever creates the file, a person or an AI model, takes the timestamp from the workstation's clock at the moment the file is created:
 
 ```sh
 date +%Y-%m-%d--%H-%M-%S
@@ -88,19 +88,20 @@ Output example:
 To create a file with the whole name in one step:
 
 ```sh
-touch "en/docs/sessions/$(date +%Y-%m-%d--%H-%M-%S)-<ai-name>-<repo-name>-platforms-phase-three-report.md"
+touch "lang/en/docs/sessions/$(date +%Y-%m-%d--%H-%M-%S)-<ai-name>-<repo-name>-platforms-phase-three-report.md"
 ```
 
 ## Front matter
 
-Every file starts with the same front matter as the other documents under `en/docs/`:
+Every file starts with the same front matter as the other documents under `lang/en/docs/`:
 
 ```yaml
 ---
-title: Platforms for <ai-name>-<repo-name>, Phase One Report
+title: Platforms for <repo-name>, Phase One Report
 description: What phase one of the platforms work changed, the checks it passed, and what to know before phase two.
 version: 0.1.0
 status: provisional
+path: lang/en/docs/sessions/2026-11-23--21-58-10-<ai-name>-<repo-name>-platforms-phase-one-report.md
 date: 2026-11-23
 language: en-CA
 ---
@@ -108,10 +109,11 @@ language: en-CA
 
 | Field         | Meaning                                                      |
 | :------------ | :----------------------------------------------------------- |
-| `title`       | The title, in the form `<Work> for <ai-name>-<repo-name>, <Kind>` |
+| `title`       | The title, in the form `<Work> for <repo-name>, <Kind>` |
 | `description` | One sentence on what the file holds                          |
 | `version`     | The document's own version, bumped by hand whenever the file changes, independent of the repository's `VERSION` |
 | `status`      | `provisional` while the work is under way, then `final` when the piece of work is merged |
+| `path`        | The file's path from the root of the repository              |
 | `date`        | The date of the latest change, in ISO 8601                   |
 | `language`    | `en-CA`                                                      |
 
@@ -129,7 +131,8 @@ Session records are published with the repository, so they follow the same rule 
 
 | Version | Date       | Change                                                       |
 | :------ | :--------- | :----------------------------------------------------------- |
-| 0.1.6   | 2026-12-04 | added <ai-name> variable to indicate AI assistant name and version "opus-5.5" or  "gpt-6.2" |
+| 0.1.7   | 2026-12-05 | Fixed the paths to `lang/en/docs/`. Added `path` to the front matter example and field table. Made the wording fit any AI model. Stated that `<ai-name>` keeps the dots in its version. Took `<ai-name>` out of the introduction and the title, leaving it in the file name only |
+| 0.1.6   | 2026-12-04 | Added `<ai-name>`, the name and version of the AI model, such as `opus-5.5` or `gpt-6.2` |
 | 0.1.5   | 2026-11-24 | Added the kind `phase-<number>-prompt`                       |
 | 0.1.4   | 2026-11-24 | Removed the blank line before the closing `---` of the front matter |
 | 0.1.3   | 2026-11-23 | Fixed the order of the examples, so the plan comes first. Gave the rest of the name its own heading, and used `\| :-- \|` alignment in every table. Added how to make the timestamp, that the timestamp never changes, the note on time zones, how to list one piece of work, and a section on older files. Reworded the front matter section to match the timestamped names. Made the list of what never goes in a session record general |
