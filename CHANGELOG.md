@@ -11,4 +11,5 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - Decision 0001: build manage-rclone, verifying rclone's DSA and SHA-1 clearsigned `SHA256SUMS` for one pinned key and cross-checking GitHub's asset digests.
 - The plan and kickoff for manage-rclone 0.1.0.
 - Licensing: GPL-3.0-or-later for code and CC BY 4.0 for documentation, in `LICENSE`, `LICENSES/` and `REUSE.toml`.
+- `manager.yaml`: rclone's sources, the pinned DSA signing key with its SHA-1 exception, the GitHub digest check, platforms and install locations.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.
