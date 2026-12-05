@@ -12,4 +12,5 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - The plan and kickoff for manage-rclone 0.1.0.
 - Licensing: GPL-3.0-or-later for code and CC BY 4.0 for documentation, in `LICENSE`, `LICENSES/` and `REUSE.toml`.
 - `manager.yaml`: rclone's sources, the pinned DSA signing key with its SHA-1 exception, the GitHub digest check, platforms and install locations.
+- `manage-rclone`, in `lib/osat_manager_rclone/`, ported from osat-manager-restic: install, switch, aliases, remove, offline restore from the verified archive, self-install and uninstall. Verification reads rclone's clearsigned `SHA256SUMS` (DSA, canonical text, SHA-1 only under the pinned key's exception), checks each asset against the signed text alone, and cross-checks GitHub's SHA-256 digest; `provenance.json` records both.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.
