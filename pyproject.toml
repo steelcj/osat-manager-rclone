@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osat-manager-rclone"
+dynamic = ["version"]
+description = "manage-rclone: user-space installations of rclone, side by side, verified against rclone's signed checksums and GitHub's asset digests, and kept for offline restore."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Christopher Steel" }]
+dependencies = []
+
+[project.scripts]
+manage-rclone = "osat_manager_rclone.cli:main"
+
+[tool.setuptools]
+# manager.yaml lives once, at the repository root; this mapping carries it
+# in every install.
+packages = ["osat_manager_rclone", "osat_manager_rclone.data"]
+
+[tool.setuptools.package-dir]
+"" = "lib"
+"osat_manager_rclone.data" = "."
+
+[tool.setuptools.package-data]
+"osat_manager_rclone.data" = ["manager.yaml"]
+
+[tool.setuptools.dynamic]
+# VERSION is the single source of the version.
+version = { file = "VERSION" }
