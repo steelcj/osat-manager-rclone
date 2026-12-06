@@ -1,16 +1,16 @@
 ---
 title: Using manage-rclone
 description: How manage-rclone installs, verifies, switches, restores and removes rclone in a user's own account, how it replaces a manual install and rclone selfupdate, and what it leaves alone.
-version: 0.1.4
+version: 0.1.5
 status: provisional
-path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-4.md
+path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-5.md
 date: 2026-12-06
 language: en-CA
 ---
 
 # Using manage-rclone
 
-Version: 0.1.4
+Version: 0.1.5
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -92,7 +92,7 @@ cd ~/areas/development/osat-manager-rclone
 PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 ```
 
-From a release, download the tarball and its `SHA256SUMS` from the repository's releases page:
+From a release, download the tarball and its `SHA256SUMS` from the repository's releases page, check the tarball against `SHA256SUMS`, and install:
 
 ```bash
 version=0.1.0
@@ -100,31 +100,23 @@ base="https://github.com/steelcj/osat-manager-rclone/releases/download/v${versio
 cd ~/Downloads
 curl -fLO "${base}/osat-manager-rclone-${version}.tar.gz"
 curl -fLO "${base}/SHA256SUMS"
-```
-
-A release is signed or unsigned. A signed release also publishes `SHA256SUMS.asc`. Check it against the maintainer's key before you trust `SHA256SUMS`:
-
-```bash
-curl -fLO "${base}/SHA256SUMS.asc"
-gpg --verify SHA256SUMS.asc SHA256SUMS
-```
-
-An unsigned release has no `SHA256SUMS.asc`, and `curl` fails with error 404. Skip the signature check. 0.1.0 is unsigned. An unsigned `SHA256SUMS` shows only that the download is intact, not who published it.
-
-Either way, check the tarball against `SHA256SUMS`, then install:
-
-```bash
 sha256sum -c SHA256SUMS
 tar -xzf "osat-manager-rclone-${version}.tar.gz"
 cd "osat-manager-rclone-${version}"
 PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 ```
 
-
 Output example:
 
 ```text
 [manage-rclone] installed manage-rclone 0.1.0 into /home/initial/.local/share/osat/rclone/manager
+```
+
+The checksum shows that the download is intact, not who published it. To check who published it as well, verify the signature before `sha256sum -c`. This is optional, and works only for a release that publishes `SHA256SUMS.asc`; 0.1.0 does not. It needs the maintainer's public key in your keyring:
+
+```bash
+curl -fLO "${base}/SHA256SUMS.asc"
+gpg --verify SHA256SUMS.asc SHA256SUMS
 ```
 
 ## Move from a manual install
@@ -322,6 +314,7 @@ This document, *Using manage-rclone*, by **Christopher Steel**, with AI assistan
 
 | Version | Date       | Change |
 | :------ | :--------- | :----- |
+| 0.1.5   | 2026-12-06 | Installing the manager from a release checks `SHA256SUMS` by default; the signature check is an optional step for releases that publish `SHA256SUMS.asc` |
 | 0.1.4   | 2026-12-06 | Installing the manager from a release covers signed and unsigned releases: the signature check applies only when `SHA256SUMS.asc` is published, and 0.1.0 is unsigned |
 | 0.1.3   | 2026-12-05 | Added moving from osat-fluent-rclone-tool's installer: its wrapper's env file, its directories, and its Windows wrappers |
 | 0.1.2   | 2026-12-05 | Links follow decision 0001 to version 0.1.2 |

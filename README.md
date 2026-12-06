@@ -23,7 +23,7 @@ manage-rclone --install
 rclone version
 ```
 
-If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-4.md) covers each command, and why.
+If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-5.md) covers each command, and why.
 
 ## Tests
 
