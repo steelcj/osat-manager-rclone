@@ -6,6 +6,10 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ## [Unreleased]
 
+### Changed
+
+- The usage guide, now `lang/en/docs/guides/usage/using-manage-rclone-v0-1-4.md`, covers unsigned releases: check `SHA256SUMS.asc` with `gpg --verify` only when the release publishes it. 0.1.0 is unsigned.
+
 ## [0.1.0] - 2026-12-05
 
 ### Fixed

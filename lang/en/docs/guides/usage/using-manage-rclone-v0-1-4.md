@@ -1,16 +1,16 @@
 ---
 title: Using manage-rclone
 description: How manage-rclone installs, verifies, switches, restores and removes rclone in a user's own account, how it replaces a manual install and rclone selfupdate, and what it leaves alone.
-version: 0.1.3
+version: 0.1.4
 status: provisional
-path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-3.md
-date: 2026-12-05
+path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-4.md
+date: 2026-12-06
 language: en-CA
 ---
 
 # Using manage-rclone
 
-Version: 0.1.3
+Version: 0.1.4
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -92,7 +92,7 @@ cd ~/areas/development/osat-manager-rclone
 PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 ```
 
-From a release, download the tarball and its `SHA256SUMS` from the repository's releases page, check them, and install. If the release publishes `SHA256SUMS.asc`, check it with `gpg --verify SHA256SUMS.asc SHA256SUMS` against the maintainer's key before `sha256sum -c`: an unsigned `SHA256SUMS` shows only that the download is intact, not who published it. For 0.1.0:
+From a release, download the tarball and its `SHA256SUMS` from the repository's releases page:
 
 ```bash
 version=0.1.0
@@ -100,8 +100,20 @@ base="https://github.com/steelcj/osat-manager-rclone/releases/download/v${versio
 cd ~/Downloads
 curl -fLO "${base}/osat-manager-rclone-${version}.tar.gz"
 curl -fLO "${base}/SHA256SUMS"
+```
+
+A release is signed or unsigned. A signed release also publishes `SHA256SUMS.asc`. Check it against the maintainer's key before you trust `SHA256SUMS`:
+
+```bash
 curl -fLO "${base}/SHA256SUMS.asc"
 gpg --verify SHA256SUMS.asc SHA256SUMS
+```
+
+An unsigned release has no `SHA256SUMS.asc`, and `curl` fails with error 404. Skip the signature check. 0.1.0 is unsigned. An unsigned `SHA256SUMS` shows only that the download is intact, not who published it.
+
+Either way, check the tarball against `SHA256SUMS`, then install:
+
+```bash
 sha256sum -c SHA256SUMS
 tar -xzf "osat-manager-rclone-${version}.tar.gz"
 cd "osat-manager-rclone-${version}"
@@ -310,6 +322,7 @@ This document, *Using manage-rclone*, by **Christopher Steel**, with AI assistan
 
 | Version | Date       | Change |
 | :------ | :--------- | :----- |
+| 0.1.4   | 2026-12-06 | Installing the manager from a release covers signed and unsigned releases: the signature check applies only when `SHA256SUMS.asc` is published, and 0.1.0 is unsigned |
 | 0.1.3   | 2026-12-05 | Added moving from osat-fluent-rclone-tool's installer: its wrapper's env file, its directories, and its Windows wrappers |
 | 0.1.2   | 2026-12-05 | Links follow decision 0001 to version 0.1.2 |
 | 0.1.1   | 2026-12-05 | Reviewed section by section: the old install named with its rclone version, the SHA-1 exception and the selfupdate refusal stated exactly, `staging/` added, the release signature checked before the checksum, and each task made explicit with the messages the manager prints |
