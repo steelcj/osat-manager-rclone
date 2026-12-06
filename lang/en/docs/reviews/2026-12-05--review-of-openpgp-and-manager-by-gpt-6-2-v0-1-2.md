@@ -1,22 +1,22 @@
 ---
 title: Review of OpenPGP and manager by GPT-6.2
-description: Remediation and integration review of the supplied revised openpgp.py and manager.py, commit unconfirmed, fit once named conditions are resolved.
-version: 0.1.1
+description: Remediation and integration review of openpgp.py and manager.py at commit 0361ba4, fit once named conditions are resolved, with the reviewer's follow-up on the fixes and dispositions.
+version: 0.1.2
 status: provisional
-path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-and-manager-by-gpt-6-2-v0-1-1.md
+path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-and-manager-by-gpt-6-2-v0-1-2.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Review of OpenPGP and manager by GPT-6.2
 
-Version: 0.1.1
+Version: 0.1.2
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
 ## Abstract
 
-GPT-6.2 reviewed the revised OpenPGP verifier and the rclone manager, comparing findings F1–F14 with the previous review and examining the newly supplied caller. F10–F12 are corrected, authenticated checksum consumption is established in the reviewed path, and independent synthetic signature tests pass; eleven additional manager findings are recorded. The commit is unconfirmed, and the verdict is fit once the named release conditions are resolved.
+GPT-6.2 reviewed the revised OpenPGP verifier and the rclone manager, comparing findings F1–F14 with the previous review and examining the newly supplied caller. F10–F12 are corrected, authenticated checksum consumption is established in the reviewed path, and independent synthetic signature tests pass; eleven additional manager findings are recorded. The reviewed files are those at commit `0361ba45fec294cbc3e7fc8ca01cadb7895f9fa9`, and the verdict is fit once the named release conditions are resolved.
 
 ## Reviewer
 
@@ -30,7 +30,7 @@ GPT-6.2 reviewed the revised OpenPGP verifier and the rclone manager, comparing 
 
 ## Scope
 
-- Commit: `0361ba45fec294cbc3e7fc8ca01cadb7895f9fa9`, added by the maintainer. Both source digests below match `lib/osat_manager_rclone/openpgp.py` and `lib/osat_manager_rclone/manager.py` at this commit, and both files are unchanged through `cb34845`, the merge of the fixes into `main`. Source positions below therefore hold at `0361ba4`.
+- Commit: `0361ba45fec294cbc3e7fc8ca01cadb7895f9fa9`. The reviewer was given the files, not the commit; the maintainer established the correspondence after the review, from the digests. Both source digests below match `lib/osat_manager_rclone/openpgp.py` and `lib/osat_manager_rclone/manager.py` at this commit, and both files are unchanged through `cb34845`, the merge of the fixes into `main`. Source positions below therefore hold at `0361ba4`.
 - Reviewed: `openpgp.py` (uploaded as `openpgp(1).py`), signature verification and parsing; `manager.py`, acquisition, restoration, extraction, activation, state and launcher lifecycle.
 - Source SHA-256, revised verifier: `964f4b4c4df888eaa420d7e36c9c3a90c874b91fc43e1dafaab247936e7a8b42`.
 - Source SHA-256, manager: `3a30322f2520ac691bd5b945d348c1853022053ddf08f097e947b27f60ed516e`.
@@ -65,7 +65,7 @@ python3 openpgp-review-evidence.py '/path/to/review-directory/openpgp(1).py'
 
 ## Findings
 
-Severity is critical, high, medium, low or note. The severity column is the revised reviewer assessment. F10–F12 are verified remediations, not new open defects. The Resolution column is reserved for the maintainer; no maintainer decision or fixing commit is asserted.
+Severity is critical, high, medium, low or note. The severity column is the revised reviewer assessment. F10–F12 are verified remediations, not new open defects. The Resolution column holds the maintainer's decisions and fixing commits, recorded after the review.
 
 | ID | Severity | Location | Finding | Reproducer | Suggested fix | Resolution |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -93,7 +93,7 @@ Severity is critical, high, medium, low or note. The severity column is the revi
 | F22 | low | manager.py:459–485 | Non-transactional self-installation | Static trace: remove before copy | Stage and validate before replacing existing manager | Accepted for 0.1.0; in the roadmap |
 | F23 | note | manager.py:39–59,331 | Regex match with dollar permits final newline | Python regex semantics; static inspection | Use fullmatch for version and alias validation | Fixed in `e8398a3` |
 | F24 | note | manager.py:351–360 | Ownership inferred from text marker | Static inspection of owns method | Stronger ownership record and safe path checks | Accepted |
-| F25 | note | manager.py:218–223 | Non-transactional archive creation | Static sequential write trace | Stage and atomically promote complete archive | Fixed in `e8398a3` |
+| F25 | note | manager.py:218–223 | Non-transactional archive creation | Static sequential write trace | Stage and atomically promote complete archive | Fixed in `e8398a3` for each file; the archive's two files are not one transaction, a residual risk accepted for 0.1.0, since a restore verifies both again |
 
 ## Deviations from the standards
 
@@ -116,7 +116,7 @@ These are reviewer judgments of potentially acceptable residual risk, not mainta
 
 ## Not checked
 
-- Full Git commit identity, actual manager.yaml, manifest loader, bundled public key and its independent provenance, key withdrawal mechanism, net.py, platforms.py, errors.py and CLI entry point were unavailable.
+- Full Git commit identity, actual manager.yaml, manifest loader, bundled public key and its independent provenance, key withdrawal mechanism, net.py, platforms.py, errors.py and CLI entry point were unavailable during the review. The maintainer later supplied the commit identity and evidence on the key, the end-to-end tests and TLS, in the Maintainer's response; the reviewer read them for its follow-up but did not rerun the tests. The manifest loader, net.py and platforms.py remain unreviewed.
 - Real rclone release signatures, historical fixtures, full acquisition/extraction/installation/restoration tests, Windows execution, resource-exhaustion benchmarks, comprehensive fuzzing and independent human audit were not performed.
 - No actual symlink, state corruption or concurrent-operation exploit was executed; F17–F19 are source-derived concerns. F16 remains provisional. Only F15 was dynamically reproduced among the new manager findings.
 - Referenced style guide not supplied; template structure preserved without claiming style-guide conformance.
@@ -154,6 +154,16 @@ The release conditions in the verdict:
 - A real upstream release is tested: rclone's own v1.76.0 `SHA256SUMS` is a unit vector, and the Linux end-to-end run on `e8398a3`, `tests/e2e/linux/2026-12-05--22-13-11--linux-scenario-run.md`, downloads, verifies, installs, removes and restores real 1.75.2 and 1.76.0 releases, all 24 checks passing.
 - `net.py` opens every URL with `urllib.request.urlopen` and Python's default context, which verifies certificates and host names. `net.py` and `platforms.py` were not part of this review.
 
+The emergency key-withdrawal procedure is in `SECURITY.md`.
+
+Reviewer's follow-up, given after reading pull request #4, the fixes in `e8398a3` and this response:
+
+- F15, F23 and F25 are resolved, F25 for each file, with the archive as a whole accepted as above. F17 is resolved within the user-owned trust boundary; this is not a guarantee against an adversary changing parent directories during a run.
+- Every disposition above is reasonable for a small, rootless, single-user manager. F16 is acceptable for a Linux release only, and F19 for single-process use.
+- Of the release conditions, the reviewer judges these satisfied or supplied with evidence: the launcher quoting, the key's authentication and parameters, the SHA-1 exception's binding, the real upstream release, the full install and restore, the local filesystem risks, the commit identity and the dispositions. The key-withdrawal procedure was then partly satisfied and is now in `SECURITY.md`. Windows argument forwarding is deferred, and a security review of the supporting modules, the manifest loader, `net.py` and `platforms.py`, is outstanding.
+- The reviewer inspected the reported test results through the pull request and did not rerun them.
+- It asked for the corrections made in this version to the description, abstract, scope, findings introduction, F25 and Not checked.
+
 The maintainer ran the reviewer's evidence script against the files at `0361ba4`, on Linux x86-64 with Python 3.12.3 and cryptography 41.0.7; its output was identical but for the Python line.
 
 ## License
@@ -166,5 +176,6 @@ This document, *Review of OpenPGP and manager by GPT-6.2*, by **GPT-6.2 (OpenAI)
 
 | Version | Date | Change |
 | :------ | :--------- | :----- |
+| 0.1.2 | 2026-12-05 | The corrections the reviewer asked for, its follow-up in the response, and the key-withdrawal procedure in `SECURITY.md` |
 | 0.1.1 | 2026-12-05 | The maintainer's response, and the Resolution column filled in |
 | 0.1.0 | 2026-12-05 | First version of separate remediation and integration review; retains finding identifiers F1–F14 and adds F15–F25. The maintainer added the commit and the evidence location, and fixed the findings table's separator row |

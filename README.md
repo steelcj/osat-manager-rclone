@@ -41,6 +41,7 @@ The unit suite runs offline. The end-to-end run needs an Incus container with a 
 | `VERSION` | The repository's version |
 | `CHANGELOG.md` | What changed in each release |
 | `ROADMAP.md` | Planned and possible work |
+| `SECURITY.md` | What happens if rclone's signing key is withdrawn |
 | `CONTRIBUTORS.md` | How changes, versions and releases are handled |
 | `CLAUDE.md` | The rules an AI collaborator follows here |
 | `manager.yaml` | What is installed, from where, and how it is verified |
