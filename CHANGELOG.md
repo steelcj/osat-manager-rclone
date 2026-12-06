@@ -6,6 +6,8 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-06
+
 ### Changed
 
 - The usage guide, now `lang/en/docs/guides/usage/using-manage-rclone-v0-1-7.md`, and the README name 0.1.2 in their examples and status, and say releases are unsigned by default. The README had still said 0.1.0 was in development.
