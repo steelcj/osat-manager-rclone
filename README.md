@@ -6,7 +6,7 @@ Every download is verified twice before it is unpacked: against rclone's clearsi
 
 ## Status
 
-Version 0.1.0 is in development. Linux on amd64 passes the offline unit suite and the end-to-end scenario; the other platforms are listed in `manager.yaml` but not yet tested.
+Version 0.1.1 is released, unsigned; check it against `SHA256SUMS`. Linux on amd64 passes the offline unit suite and the end-to-end scenario; the other platforms are listed in `manager.yaml` but not yet tested.
 
 | Platform | Status |
 | :-- | :-- |
@@ -23,7 +23,7 @@ manage-rclone --install
 rclone version
 ```
 
-If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-5.md) covers each command, and why.
+If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-6.md) covers each command, and why.
 
 ## Tests
 
