@@ -299,6 +299,78 @@ class Aliases(Sandbox):
             self.assertIn(f"rclone v{version}", out)
 
 
+class ManagerReviewFindings(Sandbox):
+    """Fixes for the manager findings of GPT-6.2's review of 0361ba4, in
+    lang/en/docs/reviews/; the IDs are the review's."""
+
+    @unittest.skipUnless(POSIX, "runs the launcher with /bin/sh")
+    def test_f15_a_path_with_an_apostrophe_is_quoted(self):
+        from osat_manager_rclone.platforms import Paths
+        self.paths = Paths(self.tmp / "it's here", self.tmp / "bin", False)
+        self.manager = self.make_manager()
+        self.manager.install("1.76.0")
+        launcher = str(self.paths.launcher("rclone"))
+        self.assertEqual(subprocess.run(["sh", "-n", launcher]).returncode, 0)
+        out = subprocess.run([launcher, "version"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("rclone v1.76.0", out.stdout)
+        out = subprocess.run([launcher, "selfupdate"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("selfupdate is disabled", out.stderr)
+
+    def test_f23_a_trailing_newline_is_not_a_version_or_an_alias(self):
+        from osat_manager_rclone.manager import version_key
+        with self.assertRaises(ManagerError):
+            version_key("1.76.0\n")
+        self.manager.install("1.75.2")
+        with self.assertRaises(ManagerError):
+            self.manager.rename_alias("rclone-1.75=r75\n")
+        self.assertFalse(self.paths.launcher("r75\n").exists())
+
+    @unittest.skipUnless(POSIX, "makes a symlink")
+    def test_f17_protection_never_changes_what_a_symlink_points_to(self):
+        from osat_manager_rclone.platforms import protect, unprotect
+        outside = self.tmp / "outside"
+        outside.write_text("mine")
+        outside.chmod(0o640)
+        tree = self.tmp / "tree"
+        tree.mkdir()
+        (tree / "link").symlink_to(outside)
+        protect(tree)
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o640)
+        unprotect(tree)
+        self.assertEqual(outside.stat().st_mode & 0o777, 0o640)
+
+    def test_f25_a_failed_write_leaves_the_old_file_and_no_partial(self):
+        from unittest import mock
+        from osat_manager_rclone.manager import write_whole
+        target = self.tmp / "SHA256SUMS"
+        target.write_bytes(b"old")
+        with mock.patch("os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                write_whole(target, b"new")
+        self.assertEqual(target.read_bytes(), b"old")
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["SHA256SUMS"])
+        write_whole(target, b"new")
+        self.assertEqual(target.read_bytes(), b"new")
+
+    @unittest.skipUnless(POSIX, "makes a symlink")
+    def test_f17_a_symlink_at_a_launcher_path_is_never_followed(self):
+        outside = self.tmp / "outside"
+        self.paths.bin_dir.mkdir(parents=True)
+        for target in (outside, Path(os.devnull)):
+            with self.subTest(target=str(target)):
+                link = self.paths.launcher("rclone")
+                if link.is_symlink():
+                    link.unlink()
+                link.symlink_to(target)
+                with self.assertRaises(ManagerError) as caught:
+                    self.manager.install("1.76.0")
+                self.assertIn("not written by manage-rclone", str(caught.exception))
+                self.assertTrue(link.is_symlink())
+                self.assertFalse(outside.exists())
+
+
 class SelfUpdate(Sandbox):
 
     @unittest.skipUnless(POSIX, "runs the launcher with /bin/sh")

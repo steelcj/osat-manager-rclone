@@ -14,4 +14,7 @@
 - A command to drop a version from the verified archive, which only `--uninstall` empties in 0.1.0.
 - Keep GitHub's digest in the archive, so that an offline restore can check it again.
 - Check rclone's published key list, https://rclone.org/KEYS, for a revocation of the pinned key, raised by the reviews of `openpgp.py`.
+- A lock, so that two runs of the manager at once cannot interleave their changes; raised as F19 by GPT-6.2's review of the manager.
+- Self-install that stages the new copy before replacing the old, so an interrupted self-install leaves the old manager working; raised as F22 by the same review.
+- A test of the Windows launchers' argument handling with cmd metacharacters, with the Windows end-to-end run; raised as F16 by the same review.
 - Adopt a manually installed rclone in place, rather than asking the user to move it aside.

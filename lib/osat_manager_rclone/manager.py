@@ -22,6 +22,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -53,8 +54,25 @@ def run_binary(argv: List[str]) -> str:
     return result.stdout
 
 
+def write_whole(path: Path, data: bytes, mode: Optional[int] = None) -> None:
+    """Write a file whole or not at all: into a new file beside it, which
+    is then renamed over it."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.partial")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(tmp, flags, 0o600 if mode is None else mode)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        if mode is not None:
+            os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 def version_key(version: str) -> Tuple[int, int, int]:
-    match = VERSION.match(version)
+    match = VERSION.fullmatch(version)
     if not match:
         raise ManagerError(f"{version!r} is not a version such as 0.19.1")
     return tuple(int(p) for p in match.groups())
@@ -116,7 +134,7 @@ class Manager:
         if not self.paths.versions.is_dir():
             return []
         found = [p.name for p in self.paths.versions.iterdir()
-                 if VERSION.match(p.name) and
+                 if VERSION.fullmatch(p.name) and
                  self.paths.binary(p.name).is_file()]
         return sorted(found, key=version_key)
 
@@ -124,7 +142,7 @@ class Manager:
         if not self.paths.archive.is_dir():
             return []
         return sorted((p.name for p in self.paths.archive.iterdir()
-                       if VERSION.match(p.name)), key=version_key)
+                       if VERSION.fullmatch(p.name)), key=version_key)
 
     # ── Acquisition and verification ─────────────────────────────────────
 
@@ -218,8 +236,8 @@ class Manager:
         if self.manifest["verification"].get("keep_verified_archive", True):
             unprotect(archive)
             archive.mkdir(parents=True, exist_ok=True)
-            (archive / sums_name).write_bytes(sums)
-            (archive / name).write_bytes(asset)
+            write_whole(archive / sums_name, sums)
+            write_whole(archive / name, asset)
             protect(archive)
         return asset, sha, self.url(version, name), digest
 
@@ -328,7 +346,7 @@ class Manager:
         if spec.count("=") != 1:
             raise ManagerError("give the rename as OLD=NEW")
         old, new = spec.split("=")
-        if not ALIAS_NAME.match(new):
+        if not ALIAS_NAME.fullmatch(new):
             raise ManagerError(f"{new!r} is not a valid alias name")
         state = self.read_state()
         slots = state.setdefault("aliases", {})
@@ -349,6 +367,8 @@ class Manager:
     # ── Aliases ──────────────────────────────────────────────────────────
 
     def owns(self, path: Path) -> bool:
+        if path.is_symlink():
+            return False
         try:
             return MARKER in path.read_text(encoding="utf-8")[:300]
         except (OSError, UnicodeDecodeError):
@@ -387,24 +407,24 @@ class Manager:
         lines = ["#!/bin/sh", f"# {MARKER}; do not edit."]
         if refuse:
             lines += ["for arg do",
-                      f'    if [ "$arg" = {refuse} ]; then',
-                      *(f"        echo '{line}' >&2" for line in note),
+                      f'    if [ "$arg" = {shlex.quote(refuse)} ]; then',
+                      *(f"        echo {shlex.quote(line)} >&2" for line in note),
                       "        exit 1",
                       "    fi",
                       "done"]
-        lines.append("exec " + " ".join(f"'{c}'" for c in command) + ' "$@"')
+        lines.append("exec " + " ".join(shlex.quote(c) for c in command) + ' "$@"')
         return "\n".join(lines) + "\n"
 
     def write_launcher(self, name: str, text: str) -> None:
         path = self.paths.launcher(name)
-        if path.exists() and not self.owns(path):
+        if (path.exists() or path.is_symlink()) and not self.owns(path):
             raise ManagerError(f"{path} exists and was not written by "
                                f"manage-rclone; it is left alone")
         self.make_dir(self.paths.bin_dir)
-        with path.open("w", encoding="utf-8", newline="") as f:
-            f.write(text)
-        if not self.paths.windows:
-            path.chmod(0o700)
+        # Written beside it and renamed over it, so a symlink put at the
+        # path is replaced, never followed.
+        write_whole(path, text.encode("utf-8"),
+                    mode=None if self.paths.windows else 0o700)
 
     def write_aliases(self, state: dict) -> None:
         """Rewrite every alias from the state: the generic alias for the

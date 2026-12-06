@@ -8,6 +8,11 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Fixed
 
+- After GPT-6.2's review of the manager at `0361ba4`, in `lang/en/docs/reviews/`:
+  - The shell launchers quote every path and message with `shlex.quote`, so an install root holding `'` no longer breaks them.
+  - A version or alias name with a trailing newline is refused: the checks use `fullmatch`.
+  - Archived downloads and launchers are written to a new file and renamed into place, so an interrupted write leaves no partial file.
+  - A symlink at a launcher's path is refused rather than followed, and protecting or unprotecting a tree never changes what a symlink in it points to.
 - After the reviews of `openpgp.py` by GPT-6.2 and Ossington-5, in `lang/en/docs/reviews/`:
   - `--install` with no version refuses a "latest" release older than the newest version installed, naming the command that installs it anyway.
   - Armor must stand alone, with a blank line after its headers; text before or after it is refused.
