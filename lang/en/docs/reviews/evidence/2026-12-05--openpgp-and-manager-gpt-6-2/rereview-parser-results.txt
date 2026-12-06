@@ -1,0 +1,17 @@
+Source SHA256: 964f4b4c4df888eaa420d7e36c9c3a90c874b91fc43e1dafaab247936e7a8b42
+Python: 3.13.5 Platform: Linux-6.18.64-x86_64-with-glibc2.41
+F10 baseline: accepted b'a'
+F10 surrounding text: SignatureError
+F10 missing separator: SignatureError
+F11 now=109: accepted None
+F11 now=110: SignatureError
+F11 now=111: SignatureError
+F11 now=nan: SignatureError
+F12 baseline: accepted ['hello']
+F12 whitespace suffix: SignatureError
+F12 bare CR: SignatureError
+F12 substantive suffix: SignatureError
+Counts: SignatureError, structurally accepted, unexpected
+packets 9959 41 0
+subpackets 9911 89 0
+Total: 19870 130 0

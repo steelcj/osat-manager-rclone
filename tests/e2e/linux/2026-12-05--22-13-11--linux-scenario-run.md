@@ -2,13 +2,13 @@
 
 Result: passed
 
-Started 2026-12-06T01:57:32Z, finished 2026-12-06T01:58:08Z, in the Incus container osat-rclone-deb13, restored to its clean snapshot before and after the run.
+Started 2026-12-06T03:13:12Z, finished 2026-12-06T03:14:03Z, in the Incus container osat-rclone-deb13, restored to its clean snapshot before and after the run.
 
 ```text
 Instance: osat-rclone-deb13, restored to snapshot 'clean'
 Image: Debian GNU/Linux 13 (trixie), base image 82dd585181f0
 Python: Python 3.13.5, user tester (uid 1500), not root
-Commit: 0ee7a79
+Commit: e8398a3
 == snapshot
 PASS  recorded 3 entries in the clean account
 == install-manager

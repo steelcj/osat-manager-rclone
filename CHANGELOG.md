@@ -36,4 +36,5 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - The rclone launchers refuse `rclone selfupdate`, which would replace a verified binary in place and whose error advises running it as root; they point to `manage-rclone --install`. `manager.yaml` names the refused subcommand.
 - The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
 - A template for security review records, in `lang/en/docs/reviews/`, and records of three reviews of `openpgp.py`: by Claude Opus 5.5 at `1f0c836`, and by GPT-6.2 (OpenAI) and Ossington-5 (Augure) at `a00481b`, with the maintainer's responses, and GPT-6.2's evidence script and its output, the script under GPL-3.0-or-later.
+- GPT-6.2's second review, of `openpgp.py` and `manager.py` at `0361ba4`, with its evidence, and the maintainer's response.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.
