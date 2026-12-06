@@ -25,6 +25,26 @@ class Install(Sandbox):
         self.assertTrue(self.paths.binary("1.76.0").is_file())
         self.assertIn("now active", self.messages[-1])
 
+    def test_a_latest_older_than_the_newest_installed_is_refused(self):
+        self.manager.install("1.76.0")
+        self.net.latest_version = lambda api_url: "1.75.2"
+        with self.assertRaises(ManagerError) as caught:
+            self.manager.install()
+        self.assertIn("older than 1.76.0", str(caught.exception))
+        self.assertIn("--install 1.75.2", str(caught.exception))
+        self.assertEqual(self.manager.installed(), ["1.76.0"])
+        self.manager.install("1.75.2")          # named, it is the user's choice
+        self.assertEqual(self.manager.installed(), ["1.75.2", "1.76.0"])
+
+    def test_a_damaged_state_file_is_reported_plainly(self):
+        self.manager.install("1.76.0")
+        for text in ("{bad", "[]"):
+            with self.subTest(text=text):
+                self.paths.state.write_text(text, encoding="utf-8")
+                with self.assertRaises(ManagerError) as caught:
+                    self.manager.read_state()
+                self.assertIn("is damaged", str(caught.exception))
+
     def test_two_versions_side_by_side_and_switching(self):
         self.manager.install("1.75.2")
         self.manager.install("1.76.0")

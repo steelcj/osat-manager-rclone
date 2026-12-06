@@ -8,6 +8,13 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Fixed
 
+- After the reviews of `openpgp.py` by GPT-6.2 and Ossington-5, in `lang/en/docs/reviews/`:
+  - `--install` with no version refuses a "latest" release older than the newest version installed, naming the command that installs it anyway.
+  - Armor must stand alone, with a blank line after its headers; text before or after it is refused.
+  - A clock that is not a finite number is refused, and a signature expires at its expiry time rather than a second after.
+  - Only empty lines may follow a clearsigned message's signature, and a CR is accepted only before LF, at the end of the message too.
+  - A damaged `state.json` is reported with its path rather than a traceback.
+  - A unit test checks that the pinned key's p and q are prime, of 1024 and 160 bits, with g and y of order q.
 - A signed line in `SHA256SUMS` holding a lone CR or another control character other than tab is refused. gpg reads such a line as one, while the manager split it into two, so the manager could take a hash from a line a person checking with gpg would read differently. Found by the independent review of `openpgp.py`; it needs content the pinned key signed.
 - An archived asset whose `SHA256SUMS` is missing is refused with a message naming the folder, rather than a Python traceback.
 - The health check runs `rclone version --config` with a file that never exists, because rclone creates its config directory whenever it runs; the first Linux end-to-end run found `~/.config/rclone/` left behind.
