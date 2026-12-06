@@ -339,7 +339,16 @@ class Manager:
         if path.exists() and self.owns(path):
             path.unlink()
 
-    def launcher_text(self, command: List[str]) -> str:
+    def launcher_text(self, command: List[str],
+                      refuse: Optional[str] = None) -> str:
+        """A launcher that runs command with the caller's arguments. With
+        refuse, any argument equal to it stops the launcher, with a note to
+        use the manager instead, before the command runs."""
+        manager = self.manifest["tool"]["command"]
+        note = [f"{manager}: {refuse} is disabled for rclone installed by "
+                f"{manager}.",
+                f"Use {manager} --install for the latest verified release, "
+                f"or {manager} --install VERSION."]
         if self.paths.windows:
             # cmd.exe reads a batch file a line at a time and goes back to
             # it after each command, so a launcher deleted while it runs,
@@ -348,11 +357,22 @@ class Manager:
             # the command then runs as the line's last, passing its exit
             # code back; % is doubled so a path cannot expand a variable.
             quoted = " ".join('"' + c.replace("%", "%%") + '"' for c in command)
-            lines = ["@echo off", f"rem {MARKER}; do not edit.",
-                     f"(goto) 2>nul & {quoted} %*"]
+            lines = ["@echo off", f"rem {MARKER}; do not edit."]
+            if refuse:
+                echoes = " & ".join(f"echo {line} 1>&2" for line in note)
+                lines.append(f'for %%a in (%*) do if /i "%%~a"=="{refuse}" '
+                             f'({echoes} & exit /b 1)')
+            lines.append(f"(goto) 2>nul & {quoted} %*")
             return "\r\n".join(lines) + "\r\n"
-        lines = ["#!/bin/sh", f"# {MARKER}; do not edit.",
-                 "exec " + " ".join(f"'{c}'" for c in command) + ' "$@"']
+        lines = ["#!/bin/sh", f"# {MARKER}; do not edit."]
+        if refuse:
+            lines += ["for arg do",
+                      f'    if [ "$arg" = {refuse} ]; then',
+                      *(f"        echo '{line}' >&2" for line in note),
+                      "        exit 1",
+                      "    fi",
+                      "done"]
+        lines.append("exec " + " ".join(f"'{c}'" for c in command) + ' "$@"')
         return "\n".join(lines) + "\n"
 
     def write_launcher(self, name: str, text: str) -> None:
@@ -395,8 +415,9 @@ class Manager:
                 else:
                     major, minor = slot.split(".")
                     slots[slot] = template.format(major=major, minor=minor)
-            self.write_launcher(slots[slot],
-                                self.launcher_text([str(self.paths.binary(version))]))
+            self.write_launcher(slots[slot], self.launcher_text(
+                [str(self.paths.binary(version))],
+                self.manifest["tool"].get("refuse_subcommand")))
         self.write_state(state)
 
     # ── Status ───────────────────────────────────────────────────────────

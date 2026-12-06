@@ -3,6 +3,7 @@ sandbox: user-space install, versions side by side, switching, aliases,
 renaming, protection, the verified archive, self-install and uninstall."""
 
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -255,6 +256,43 @@ class Aliases(Sandbox):
             self.assertIn(f"rclone v{version}", out)
 
 
+class SelfUpdate(Sandbox):
+
+    @unittest.skipUnless(POSIX, "runs the launcher with /bin/sh")
+    def test_the_rclone_launchers_refuse_selfupdate(self):
+        self.manager.install("1.75.2")
+        self.manager.install("1.76.0")
+        for name in ("rclone", "rclone-1.75"):
+            for args in (["selfupdate"], ["-v", "selfupdate", "--beta"],
+                         ["--config", "x.conf", "selfupdate"]):
+                with self.subTest(launcher=name, args=args):
+                    out = subprocess.run([str(self.paths.launcher(name)), *args],
+                                         capture_output=True, text=True)
+                    self.assertEqual(out.returncode, 1)
+                    self.assertEqual(out.stdout, "", "rclone itself ran")
+                    self.assertIn("selfupdate is disabled", out.stderr)
+                    self.assertIn("manage-rclone --install", out.stderr)
+
+    @unittest.skipUnless(POSIX, "runs the launcher with /bin/sh")
+    def test_other_commands_still_reach_rclone(self):
+        self.manager.install("1.76.0")
+        out = subprocess.run([str(self.paths.launcher("rclone")), "version"],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("rclone v1.76.0", out.stdout)
+
+    def test_the_manager_launcher_is_not_guarded(self):
+        self.manager.self_install(REPO / "manager.yaml")
+        self.assertNotIn("selfupdate",
+                         self.paths.launcher("manage-rclone").read_text())
+
+    def test_without_the_manifest_entry_nothing_is_refused(self):
+        manifest = test_manifest()
+        del manifest["tool"]["refuse_subcommand"]
+        self.make_manager(manifest).install("1.76.0")
+        self.assertNotIn("selfupdate", self.paths.launcher("rclone").read_text())
+
+
 class Protection(Sandbox):
 
     @unittest.skipIf(ROOT, "root ignores file permissions")
@@ -357,6 +395,20 @@ class Windows(Sandbox):
         self.assertTrue(text.endswith(b' %*\r\n'))
         self.assertIn(b"\r\n(goto) 2>nul & \"", text,
                       "the command runs on the line that ends the batch file")
+
+    def test_the_cmd_launcher_refuses_selfupdate(self):
+        self.manager.install("1.76.0")
+        lines = self.paths.launcher("rclone").read_text().splitlines()
+        guard = [l for l in lines if "selfupdate" in l]
+        self.assertEqual(len(guard), 1)
+        self.assertTrue(guard[0].startswith('for %%a in (%*) do if /i "%%~a"=="selfupdate" ('))
+        self.assertTrue(guard[0].endswith(" & exit /b 1)"))
+        self.assertLess(lines.index(guard[0]),
+                        [i for i, l in enumerate(lines) if l.startswith("(goto)")][0])
+        # Each echo is inside the if's parentheses, where cmd would act on
+        # any of these characters in the message itself.
+        for message in re.findall(r"echo (.*?) 1>&2", guard[0]):
+            self.assertFalse(set(message) & set("()<>|^&%"), message)
 
     def test_a_percent_sign_in_a_path_is_not_expanded(self):
         text = self.manager.launcher_text([r"C:\100%done\rclone.exe"])

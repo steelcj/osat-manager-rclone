@@ -10,6 +10,9 @@ tool:
   license: "MIT"
   # The first line `rclone version` prints for the version installed.
   reports: "rclone v{version}"
+  # The rclone launchers refuse this subcommand: it would replace a
+  # verified binary in place, unchecked, and asks to be run as root.
+  refuse_subcommand: "selfupdate"
 
 versions:
   scheme: "semver"

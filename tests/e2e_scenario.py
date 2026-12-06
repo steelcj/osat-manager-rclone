@@ -148,6 +148,10 @@ def step_protection():
     except PermissionError:
         passed("an installed binary cannot be deleted")
     expect(f"rclone v{NEWER}" in rclone_version(), "rclone still runs")
+    refused = run(command("rclone"), "selfupdate", check=False)
+    expect(refused.returncode == 1 and "manage-rclone --install" in refused.stderr,
+           "rclone selfupdate is refused by the launcher, pointing to the manager")
+    expect(f"rclone v{NEWER}" in rclone_version(), "rclone is unchanged")
 
 
 def step_remove():
