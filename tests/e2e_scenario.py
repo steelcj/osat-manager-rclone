@@ -127,9 +127,9 @@ def step_switch():
 def step_rename_alias():
     run(command("manage-rclone"), "--alias", "rclone-1.75=r75")
     expect(f"rclone v{OLDER}" in rclone_version("r75"),
-           "the renamed alias r75 runs {OLDER}")
+           f"the renamed alias r75 runs {OLDER}")
     expect(f"rclone v{NEWER}" in rclone_version("rclone"),
-           "the generic alias still runs {NEWER}")
+           f"the generic alias still runs {NEWER}")
     expect(not Path(command("rclone-1.75")).exists(),
            "the old alias name is gone")
 
