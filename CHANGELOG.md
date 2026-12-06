@@ -6,6 +6,8 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
 ### Changed
 
 - `scripts/publish-release.py` publishes unsigned by default. `--sign` signs `SHA256SUMS` and fails if no usable gpg key is available; `--no-sign` remains, naming the default.
