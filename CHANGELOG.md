@@ -8,7 +8,8 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Changed
 
-- The usage guide, now `lang/en/docs/guides/usage/using-manage-rclone-v0-1-6.md`, and the README follow 0.1.1: the examples name 0.1.1, and releases are unsigned by default.
+- The usage guide, now `lang/en/docs/guides/usage/using-manage-rclone-v0-1-7.md`, and the README name 0.1.2 in their examples and status, and say releases are unsigned by default. The README had still said 0.1.0 was in development.
+- `ROADMAP.md` adds signed releases of manage-rclone, and removing the last installed version while keeping the manager.
 
 ## [0.1.1] - 2026-12-06
 
