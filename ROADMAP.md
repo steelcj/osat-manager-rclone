@@ -18,3 +18,4 @@
 - Self-install that stages the new copy before replacing the old, so an interrupted self-install leaves the old manager working; raised as F22 by the same review.
 - A test of the Windows launchers' argument handling with cmd metacharacters, with the Windows end-to-end run; raised as F16 by the same review.
 - Adopt a manually installed rclone in place, rather than asking the user to move it aside.
+- Signed releases of manage-rclone. 0.1.0 is unsigned, and releases are unsigned by default. Signing needs a signing subkey on the maintainer's key, which can only certify and encrypt today, and the public key published with its fingerprint in `SECURITY.md` and the usage guide. Then publish with `scripts/publish-release.py --sign`, and the usage guide's optional signature check applies.
