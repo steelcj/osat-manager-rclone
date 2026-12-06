@@ -1,16 +1,16 @@
 ---
 title: Using manage-rclone
 description: How manage-rclone installs, verifies, switches, restores and removes rclone in a user's own account, how it replaces a manual install and rclone selfupdate, and what it leaves alone.
-version: 0.1.2
+version: 0.1.3
 status: provisional
-path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md
+path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-3.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Using manage-rclone
 
-Version: 0.1.2
+Version: 0.1.3
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -144,6 +144,28 @@ rclone's configuration is not part of the binary, so the remotes are unchanged. 
 ```bash
 rm ~/.local/bin/rclone.manual
 ```
+
+### If rclone was installed with osat-fluent-rclone-tool
+
+The predecessor's `install-rclone.py` puts a wrapper at `~/.local/bin/rclone`, not the binary itself, so the steps above move it aside in the same way. Two things differ.
+
+The wrapper reads `~/.config/rclone-tool/env` before it starts rclone. Variables set there, such as `RCLONE_CONFIG`, stop applying once the wrapper is moved aside, and rclone may then look for a different configuration. Before running `rclone listremotes`, check the file:
+
+```bash
+cat ~/.config/rclone-tool/env
+```
+
+Set any variable rclone still needs in your shell's startup file, such as `~/.bashrc`, and open a new terminal.
+
+The predecessor's own directories are left alone. When the managed rclone works, remove its versions, archive, state and logs:
+
+```bash
+rm -r ~/.local/share/rclone-tool ~/.local/state/rclone-tool
+```
+
+Remove `~/.config/rclone-tool/` and `~/.private/rclone-tool/` yourself once you no longer need them, since they may hold your own settings.
+
+On Windows, the predecessor's wrappers are `%LOCALAPPDATA%\Programs\rclone.cmd` and `rclone.ps1`, and they read `%APPDATA%\rclone-tool\env.cmd` or `env.ps1`. They do not block the manager, whose launchers are in `%LOCALAPPDATA%\osat\bin`, but whichever folder comes first on `PATH` decides which rclone runs. Remove the two wrappers, and move any variable the env file sets into your user environment.
 
 ## Install and switch versions
 
@@ -288,6 +310,7 @@ This document, *Using manage-rclone*, by **Christopher Steel**, with AI assistan
 
 | Version | Date       | Change |
 | :------ | :--------- | :----- |
+| 0.1.3   | 2026-12-05 | Added moving from osat-fluent-rclone-tool's installer: its wrapper's env file, its directories, and its Windows wrappers |
 | 0.1.2   | 2026-12-05 | Links follow decision 0001 to version 0.1.2 |
 | 0.1.1   | 2026-12-05 | Reviewed section by section: the old install named with its rclone version, the SHA-1 exception and the selfupdate refusal stated exactly, `staging/` added, the release signature checked before the checksum, and each task made explicit with the messages the manager prints |
 | 0.1.0   | 2026-12-05 | First version |
