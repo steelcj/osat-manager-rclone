@@ -1,16 +1,16 @@
 ---
 title: Using manage-rclone
 description: How manage-rclone installs, verifies, switches, restores and removes rclone in a user's own account, how it replaces a manual install and rclone selfupdate, and what it leaves alone.
-version: 0.1.1
+version: 0.1.2
 status: provisional
-path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-1.md
+path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Using manage-rclone
 
-Version: 0.1.1
+Version: 0.1.2
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -30,7 +30,7 @@ Three limits follow from this:
 
 ## The new implementation
 
-`manage-rclone` does one job: it installs, verifies, switches and removes rclone releases in the user's account. Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-1.md`, records the reasoning in full. In summary:
+`manage-rclone` does one job: it installs, verifies, switches and removes rclone releases in the user's account. Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-2.md`, records the reasoning in full. In summary:
 
 - We verify rclone's signature as published. rclone clearsigns `SHA256SUMS` with a DSA 1024 key over SHA-1. The manager refuses SHA-1 unless `manager.yaml` names it as the pinned key's exception, and pins that key by fingerprint, `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`. We considered skipping the signature, as the old implementation does, and rejected it.
 - We cross-check GitHub's digest for each asset. A compromise of the GitHub release alone, or of the signing key alone, is caught. We considered trusting the digest alone and rejected it, since it would leave one point of trust.
@@ -272,7 +272,7 @@ Output example:
 
 ## References
 
-- Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-1.md`.
+- Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-2.md`.
 - rclone 1.76.0 source, `cmd/selfupdate/selfupdate.go` and `cmd/selfupdate/verify.go`, https://github.com/rclone/rclone/tree/v1.76.0/cmd/selfupdate, read 2026-12-05.
 - rclone downloads, https://rclone.org/downloads/, read 2026-12-05.
 - The Linux end-to-end run the output examples come from, `tests/e2e/linux/2026-12-05--19-02-24--linux-scenario-run.md`.
@@ -288,5 +288,6 @@ This document, *Using manage-rclone*, by **Christopher Steel**, with AI assistan
 
 | Version | Date       | Change |
 | :------ | :--------- | :----- |
+| 0.1.2   | 2026-12-05 | Links follow decision 0001 to version 0.1.2 |
 | 0.1.1   | 2026-12-05 | Reviewed section by section: the old install named with its rclone version, the SHA-1 exception and the selfupdate refusal stated exactly, `staging/` added, the release signature checked before the checksum, and each task made explicit with the messages the manager prints |
 | 0.1.0   | 2026-12-05 | First version |

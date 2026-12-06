@@ -513,6 +513,22 @@ class FailsClosed(unittest.TestCase):
                 continue
             self.assertEqual(result, signed, f"a changed message verified:\n{mutated}")
 
+    def test_control_characters_in_signed_lines_are_refused(self):
+        """A line gpg reads as one must never be split by the manager:
+        any control character but tab is refused, even when signed."""
+        for ch in "\r\x0b\x0c\x1c\x1d\x1e\x00\x7f":
+            with self.subTest(ch=repr(ch)):
+                line = f"{'a' * 64}  safe.zip{ch}{'b' * 64}  other.zip"
+                good = clearsign([line], Spec(DSA_KEY, hash_alg=2))
+                with self.assertRaises(SignatureError) as caught:
+                    self.check_clearsigned(good)
+                self.assertIn("control character", str(caught.exception))
+
+    def test_tabs_and_crlf_line_endings_are_accepted(self):
+        good = clearsign(["a\tb", "c"], Spec(DSA_KEY, hash_alg=2))
+        self.assertEqual(self.check_clearsigned(good.replace("\n", "\r\n")),
+                         self.check_clearsigned(good))
+
     def test_malformed_key_blocks_fail_closed(self):
         good = sign(DATA, Spec(KEY))
         blocks = {

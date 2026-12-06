@@ -8,6 +8,8 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Fixed
 
+- A signed line in `SHA256SUMS` holding a lone CR or another control character other than tab is refused. gpg reads such a line as one, while the manager split it into two, so the manager could take a hash from a line a person checking with gpg would read differently. Found by the independent review of `openpgp.py`; it needs content the pinned key signed.
+- An archived asset whose `SHA256SUMS` is missing is refused with a message naming the folder, rather than a Python traceback.
 - The health check runs `rclone version --config` with a file that never exists, because rclone creates its config directory whenever it runs; the first Linux end-to-end run found `~/.config/rclone/` left behind.
 
 ### Added
@@ -20,5 +22,5 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - An offline unit suite, ported from osat-manager-restic: fake releases built in memory and clearsigned with a throwaway DSA key as rclone signs; rclone's real v1.76.0 `SHA256SUMS`; RSA, DSA and clearsigned vectors, each verdict confirmed with `gpg --verify`, where every difference from gpg is a named policy; truncation and mutation tests; refusals for SHA-1 without the exception, a wrong `Hash:` header, unsigned text before or after the message, dash-escape errors and a GitHub digest that disagrees or is missing.
 - The Linux end-to-end scenario, `tests/e2e_scenario.py`, ported from osat-manager-restic, and `tests/e2e/linux/run-incus.sh`, which runs it as an ordinary user in an Incus container restored to a clean snapshot, with the network cut for the offline step.
 - The rclone launchers refuse `rclone selfupdate`, which would replace a verified binary in place and whose error advises running it as root; they point to `manage-rclone --install`. `manager.yaml` names the refused subcommand.
-- The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-1.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
+- The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.

@@ -379,6 +379,13 @@ def read_clearsigned(text: str) -> Tuple[List[str], List[str], str]:
     if not text.isascii():
         raise SignatureError("clearsigned message is not ASCII")
     lines = [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
+    # Tab is the only control character a line may hold. A CR is allowed
+    # only before LF, removed above; a lone CR, a form feed or a file
+    # separator would be one line to gpg but a line break to str.splitlines.
+    if any(ch < " " and ch != "\t" or ch == "\x7f"
+           for line in lines for ch in line):
+        raise SignatureError("clearsigned message holds a control character "
+                             "other than tab")
     if lines[0] != SIGNED_BEGIN:
         raise SignatureError("a clearsigned message must begin with "
                              f"{SIGNED_BEGIN}")

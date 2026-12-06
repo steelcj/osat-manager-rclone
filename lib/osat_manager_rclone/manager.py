@@ -141,7 +141,7 @@ class Manager:
                                     hash_exception=key.get(
                                         "signature_hash_exception"))
         expected = None
-        for line in signed.splitlines():
+        for line in signed.split("\n"):
             parts = line.split()
             if len(parts) == 2 and parts[1].lstrip("*") == asset_name:
                 if expected is not None:
@@ -178,6 +178,10 @@ class Manager:
         sums_name = self.manifest["sources"]["checksums"]
         archive = self.paths.archive / version
         if (archive / name).is_file():
+            if not (archive / sums_name).is_file():
+                raise ManagerError(f"the archive holds {name} but not its "
+                                   f"{sums_name}, in {archive}; remove "
+                                   f"{archive} and install again")
             sums = (archive / sums_name).read_bytes()
             asset = (archive / name).read_bytes()
             sha = self.verify_files(sums, name, asset)

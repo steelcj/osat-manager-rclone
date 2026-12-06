@@ -130,6 +130,16 @@ class Install(Sandbox):
         self.assertIn("more than once", str(caught.exception))
 
 
+    def test_a_signed_line_with_a_lone_cr_is_not_read_as_two(self):
+        from pgpcraft import Spec, clearsign, load_key
+        name = "rclone-v1.76.0-linux-amd64.zip"
+        line = f"{'a' * 64}  safe.zip\r{'b' * 64}  {name}"
+        sums = clearsign([line], Spec(load_key("dsa1024"), hash_alg=2))
+        with self.assertRaises(ManagerError) as caught:
+            self.manager.verify_files(sums.encode(), name, b"")
+        self.assertIn("control character", str(caught.exception))
+
+
 class Archive(Sandbox):
 
     def test_restore_from_the_archive_with_the_network_off(self):
@@ -145,6 +155,19 @@ class Archive(Sandbox):
                          "no network request was made")
         self.assertIn("1.75.2", self.manager.installed())
         self.assertTrue(any("re-checked" in m for m in self.messages))
+
+    def test_an_archive_missing_its_sums_is_refused_plainly(self):
+        self.manager.install("1.75.2")
+        self.manager.install("1.76.0")
+        self.manager.remove("1.75.2")
+        folder = self.manager.paths.archive / "1.75.2"
+        os.chmod(folder, 0o755)
+        (folder / "SHA256SUMS").unlink()
+        self.net.online = False
+        with self.assertRaises(ManagerError) as caught:
+            self.manager.install("1.75.2")
+        self.assertIn("not its SHA256SUMS", str(caught.exception))
+        self.assertNotIn("1.75.2", self.manager.installed())
 
     def restore_with_no_network(self, resolver_error):
         """Restore from the archive with the real network class, while

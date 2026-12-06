@@ -39,6 +39,8 @@ sources:
 
 verification:
   checksum: "sha256"
+  # Both checks are always enforced; these lines record them and cannot
+  # turn them off.
   signature: "required"
   # GitHub's digest for the asset must equal the signed SHA-256 as well.
   digest: "required"
