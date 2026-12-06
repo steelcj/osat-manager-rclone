@@ -1,16 +1,16 @@
 ---
 title: Review of openpgp.py by GPT-6.2
 description: Security review of the supplied openpgp.py snapshot, Git commit unknown, conditionally fit for controlled legacy verification after remediation and integration validation.
-version: 0.1.1
+version: 0.1.2
 status: provisional
-path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-by-gpt-6-2-v0-1-1.md
+path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-by-gpt-6-2-v0-1-2.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Review of openpgp.py by GPT-6.2
 
-Version: 0.1.1
+Version: 0.1.2
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -62,15 +62,15 @@ Severity reflects an executable software supply-chain threat model. High finding
 | F1 | high | `openpgp.py:57–68`, `openpgp.py:464–471` | SHA-1 compatibility weakens signature collision resistance and departs from modern OpenPGP policy. | Inspection: exception `sha1` enables hash ID 2; no forgery demonstrated. | Explicit key-specific, time-bounded exception; warning and migration plan. | Accepted |
 | F2 | high | `openpgp.py:70–71`, `openpgp.py:439–443` | DSA 1024/160 is permitted, approximately 80-bit classical strength. | Inspect minimum modulus and subgroup lengths; FIPS 186-5 legacy DSA policy. | Restrict legacy DSA to independently verified publisher keys; migrate when upstream permits. | Accepted |
 | F3 | high | `openpgp.py:208–235`, `openpgp.py:455–460` | No intrinsic key revocation, expiration or retirement enforcement. | Inspect key packet filtering; revocation and certification packets are ignored. | Trusted external registry with emergency revocation, rotation and retirement. | Accepted for 0.1.0; in the roadmap |
-| F4 | high | `openpgp.py:292–335` | Signature validity does not enforce release freshness or prevent rollback. | Inspect time checks: old non-expiring signatures remain eligible. Actual downgrade not tested. | Enforce expected release identity and downgrade policy in caller. | To fix before the 0.1.0 tag |
-| F5 | medium | `openpgp.py:433–443`, `openpgp.py:511` | Incomplete DSA key validation and RSA sanity checks. DSA subgroup order claim is not established without primality. | Inspect absent primality checks, size pair checks, RSA modulus parity and exponent upper bound. | Independently validate pinned key parameters at provisioning; enforce appropriate bounds and parameter pairs. | To fix before the 0.1.0 tag, as a unit test |
+| F4 | high | `openpgp.py:292–335` | Signature validity does not enforce release freshness or prevent rollback. | Inspect time checks: old non-expiring signatures remain eligible. Actual downgrade not tested. | Enforce expected release identity and downgrade policy in caller. | Fixed in `0361ba4` |
+| F5 | medium | `openpgp.py:433–443`, `openpgp.py:511` | Incomplete DSA key validation and RSA sanity checks. DSA subgroup order claim is not established without primality. | Inspect absent primality checks, size pair checks, RSA modulus parity and exponent upper bound. | Independently validate pinned key parameters at provisioning; enforce appropriate bounds and parameter pairs. | Fixed in `0361ba4`, as a unit test |
 | F6 | medium | `openpgp.py:155–163`, `openpgp.py:433–443`, `openpgp.py:497` | No explicit upper cryptographic operand limits below the MPI format maximum of 65,535 bits. | Inspect 16-bit MPI length and unbounded public exponent; no timing benchmark. Pinning limits remote exploitability. | Bound RSA modulus/exponent and DSA modulus; reject oversized values before expensive arithmetic. | Accepted |
 | F7 | medium | `openpgp.py:226–229`, `openpgp.py:455` | SHA-1 v4 fingerprint is the sole key pin. | Inspect fingerprint derivation and candidate selection; no second-preimage attack demonstrated. | Supplement standard fingerprint with independently provisioned SHA-256 pin over defined key material. | Accepted |
 | F8 | medium | `openpgp.py:338–357`, `openpgp.py:468–471` | Weak-hash exception is a separate caller argument, not intrinsically bound to trusted publisher policy. | Inspect API and exception comparison; no manifest available. | Use immutable trusted key policy with allowed algorithms, hashes and retirement date. | Accepted |
 | F9 | medium | `openpgp.py:448–449`, `openpgp.py:477` | Detached data has no size limit and concatenation duplicates data in memory. | Inspect `data + sig.hashed + trailer`; no memory benchmark. | Incremental hashing; bound manifest size or provide streaming interface. | Accepted |
-| F10 | low | `openpgp.py:105–130` | Armor accepts unsigned surrounding text and omitted header separator. | Confirmed: `dearmor('prefix\\n'+a+'\\nsuffix', 'SIGNATURE')` returns `b'a'` for armor `a` containing `YQ==`; removing blank separator also succeeds. Escapes denote newline characters. | Require exact envelope boundaries and header separator; test CRC and base64 strictness. | To fix before the 0.1.0 tag |
-| F11 | low | `openpgp.py:314–317`, `openpgp.py:345–357` | NaN clock bypasses time comparisons; exact expiration accepted. | Confirmed with synthetic metadata: creation 100, expiry interval 10; `now=111` rejected, `110` and `float('nan')` accepted. No signature forgery implied. | Validate finite nonnegative clock; define and enforce exact expiration boundary. | To fix before the 0.1.0 tag |
-| F12 | low | `openpgp.py:381–415` | Clearsigned parser accepts whitespace-only suffix and terminal bare CR despite documented strictness. | Confirmed: append newline, space and tab, or a bare CR to a syntactically valid envelope; `read_clearsigned()` returns signed line `hello`. | Reject lone CR and nonempty suffix lines; document tolerated dash escape variants. | To fix before the 0.1.0 tag |
+| F10 | low | `openpgp.py:105–130` | Armor accepts unsigned surrounding text and omitted header separator. | Confirmed: `dearmor('prefix\\n'+a+'\\nsuffix', 'SIGNATURE')` returns `b'a'` for armor `a` containing `YQ==`; removing blank separator also succeeds. Escapes denote newline characters. | Require exact envelope boundaries and header separator; test CRC and base64 strictness. | Fixed in `0361ba4` |
+| F11 | low | `openpgp.py:314–317`, `openpgp.py:345–357` | NaN clock bypasses time comparisons; exact expiration accepted. | Confirmed with synthetic metadata: creation 100, expiry interval 10; `now=111` rejected, `110` and `float('nan')` accepted. No signature forgery implied. | Validate finite nonnegative clock; define and enforce exact expiration boundary. | Fixed in `0361ba4` |
+| F12 | low | `openpgp.py:381–415` | Clearsigned parser accepts whitespace-only suffix and terminal bare CR despite documented strictness. | Confirmed: append newline, space and tab, or a bare CR to a syntactically valid envelope; `read_clearsigned()` returns signed line `hello`. | Reject lone CR and nonempty suffix lines; document tolerated dash escape variants. | Fixed in `0361ba4` |
 | F13 | note | `openpgp.py:55–71`, `openpgp.py:208–223` | Limited algorithm agility; newer key/signature formats and algorithms unsupported. | Inspect supported algorithm IDs and v4 checks. | Preserve narrow scope; plan migration and fail closed on unsupported formats. | Accepted |
 | F14 | note | `openpgp.py:360–368` | Universal `SignatureError` guarantee exceeds actual exception contract. | Inspect exception tuple; resource exhaustion and unexpected runtime errors are outside it. | Caller must abort installation on any verifier failure; distinguish operational failures in logs. | Accepted |
 
@@ -113,7 +113,7 @@ Before release, address F3/F4/F8 through trusted policy and integration controls
 
 ## Maintainer's response
 
-Five findings will be fixed before the 0.1.0 tag; the rest are accepted, for the reasons below. The Resolution column records each decision, and will name the commit for each fix.
+Five findings are fixed, in `0361ba4`, before the 0.1.0 tag; the rest are accepted, for the reasons below. The Resolution column records each decision. The reviewer's evidence script, run against the fixed `openpgp.py`, shows F10, F11 and F12 refused, its baselines still accepted, and the same parser tally.
 
 Facts the reviewer did not have, from the code and `manager.yaml` at the reviewed commit:
 
@@ -123,13 +123,13 @@ Facts the reviewer did not have, from the code and `manager.yaml` at the reviewe
 - Downloads are capped: `SHA256SUMS` at 1 MiB, an asset at 256 MiB, the release API's answer at 4 MiB. A clearsigned message over 1 MiB is refused before parsing.
 - The signature is checked before anything is unpacked, in a staging folder. Any exception, a `SignatureError` or another, stops the install with nothing installed.
 
-To fix before the tag:
+Fixed before the tag:
 
-- F4. `--install` with no version will refuse a "latest" release older than the newest version installed. An explicit `--install VERSION` stays allowed, since the user chose it.
-- F5. A unit test will check that the pinned key's p and q are prime, and that its sizes are 1024 and 160 bits, so a change to the pinned key cannot slip past. A runtime test adds nothing while the key is fixed in the manifest.
-- F10. `dearmor` will refuse text before or after the armor, and armor without the blank line after its headers.
-- F11. A clock that is not a finite number will be refused, and a signature will expire at its expiry time, not one second after.
-- F12. Nothing but blank lines may follow the signature, and a CR is allowed only before LF, including at the end of the message.
+- F4. `--install` with no version refuses a "latest" release older than the newest version installed. An explicit `--install VERSION` stays allowed, since the user chose it.
+- F5. A unit test checks that the pinned key's p and q are prime, and that its sizes are 1024 and 160 bits, so a change to the pinned key cannot slip past. A runtime test adds nothing while the key is fixed in the manifest.
+- F10. `dearmor` refuses text before or after the armor, and armor without the blank line after its headers.
+- F11. A clock that is not a finite number is refused, and a signature expires at its expiry time, not one second after.
+- F12. Only empty lines may follow the signature, and a CR is allowed only before LF, including at the end of the message.
 
 Accepted:
 
@@ -161,5 +161,6 @@ This document, *Review of openpgp.py by GPT-6.2*, prepared by **GPT-6.2 (OpenAI)
 
 | Version | Date | Change |
 | :------ | :--------- | :----- |
+| 0.1.2 | 2026-12-05 | F4, F5, F10, F11 and F12 fixed in `0361ba4`; the Resolution column names the commit |
 | 0.1.1 | 2026-12-05 | The maintainer's response, with the reviewer's follow-up answers, and the Resolution column filled in |
 | 0.1.0 | 2026-12-05 | First review record; static findings and confirmed isolated parser checks; maintainer response pending. The maintainer added the commit and fixed the findings table's separator row |
