@@ -12,6 +12,7 @@
 - Other rclone builds: Linux 386, ARM32 and MIPS, the BSDs, Solaris, Plan 9 and Windows arm64.
 - A shared manager package with osat-manager-restic, since the two differ only in their verifier and `manager.yaml`.
 - A command to drop a version from the verified archive, which only `--uninstall` empties in 0.1.0.
+- Remove the last installed version and keep the manager. `--remove` refuses the active version, and a single version is always active, so today only `--uninstall` removes it, together with the manager, the archive and every launcher. Removing it would also remove the `rclone` launcher and leave no version active. osat-manager-restic has the same refusal.
 - Keep GitHub's digest in the archive, so that an offline restore can check it again.
 - Check rclone's published key list, https://rclone.org/KEYS, for a revocation of the pinned key, raised by the reviews of `openpgp.py`.
 - A lock, so that two runs of the manager at once cannot interleave their changes; raised as F19 by GPT-6.2's review of the manager.
