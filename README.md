@@ -2,7 +2,7 @@
 
 `manage-rclone` installs [rclone](https://rclone.org/) into your own account, without root. It keeps several versions side by side, switches between them, and keeps every verified download so a version can be restored without a network. It succeeds the installer in osat-fluent-rclone-tool.
 
-Every download is verified twice before it is unpacked: against rclone's clearsigned `SHA256SUMS`, signed with the key pinned in `manager.yaml`, and against the SHA-256 digest GitHub reports for the asset. See [decision 0001](lang/en/docs/decisions/0001--build-manage-rclone-v0-1-0.md).
+Every download is verified twice before it is unpacked: against rclone's clearsigned `SHA256SUMS`, signed with the key pinned in `manager.yaml`, and against the SHA-256 digest GitHub reports for the asset. See [decision 0001](lang/en/docs/decisions/0001--build-manage-rclone-v0-1-1.md).
 
 ## Status
 
@@ -23,7 +23,7 @@ manage-rclone --install
 rclone version
 ```
 
-If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-0.md) covers each command, and why.
+If rclone was installed by hand at `~/.local/bin/rclone`, move it aside first. Update with `manage-rclone --install`, never `rclone selfupdate`, which the launchers refuse. [Using manage-rclone](lang/en/docs/guides/usage/using-manage-rclone-v0-1-1.md) covers each command, and why.
 
 ## Tests
 
