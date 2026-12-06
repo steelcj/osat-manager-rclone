@@ -13,4 +13,5 @@
 - A shared manager package with osat-manager-restic, since the two differ only in their verifier and `manager.yaml`.
 - A command to drop a version from the verified archive, which only `--uninstall` empties in 0.1.0.
 - Keep GitHub's digest in the archive, so that an offline restore can check it again.
+- Check rclone's published key list, https://rclone.org/KEYS, for a revocation of the pinned key, raised by the reviews of `openpgp.py`.
 - Adopt a manually installed rclone in place, rather than asking the user to move it aside.

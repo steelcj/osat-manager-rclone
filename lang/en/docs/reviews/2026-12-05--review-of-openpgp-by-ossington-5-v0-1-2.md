@@ -1,16 +1,16 @@
 ---
 title: Review of openpgp.py by Ossington-5
 description: Security review of the OpenPGP verification module at commit a00481b, confirming strict RFC 4880/9580 adherence, safe clearsigned parsing, and correct integration with manage-rclone's acquisition flow.
-version: 0.1.1
+version: 0.1.2
 status: provisional
-path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-by-ossington-5-v0-1-1.md
+path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-by-ossington-5-v0-1-2.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Review of openpgp.py by Ossington-5
 
-Version: 0.1.1
+Version: 0.1.2
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -61,19 +61,21 @@ Severity is critical, high, medium, low or note.
 
 | ID   | Severity | Location             | Finding                                          | Reproducer                                                   | Suggested fix                                               | Resolution              |
 | :--- | :------- | :------------------- | :----------------------------------------------- | :----------------------------------------------------------- | :---------------------------------------------------------- | :---------------------- |
-| F1   | High     | `_verify()`          | SHA-1 accepted as a hash algorithm               | `hash_exception="sha1"` bypasses default rejection           | Accepted per decision 0001 for rclone compatibility         | Accepted                |
-| F2   | High     | `check_key()`        | DSA keys with p < 2048 accepted                  | `MIN_DSA_BITS = 1024`                                        | Accepted per decision 0001 for legacy rclone releases       | Accepted                |
-| F3   | Medium   | `keys()`             | No key revocation check                          | `dearmor()` trusts all keys in the block                     | Accept for 0.1.0; track for later                           | Accepted                |
-| F4   | Medium   | `install()`          | No protection against older signed releases      | `acquire()` accepts any published version                    | Consider refusing `latest` if older than installed          | Noted for consideration |
-| F5   | Low      | `check_key()`        | No primality test for p and q                    | `pow(g, q, p)` succeeds for composites                       | Add Miller-Rabin or rely on OS keyring                      | Accepted for 0.1.0      |
-| F6   | Low      | `check_subpackets()` | NaN clock skips time checks                      | `now` passed as `float('nan')`                               | Validate finite timestamps; default `time.time()` is safe   | Accepted                |
-| F7   | Note     | `read_signature()`   | No check for subkey binding to primary key       | `keys()` returns all keys independently                      | Documented as trust decision; pin subkey fingerprint        | Accepted                |
-| F8   | Note     | `dearmor()`          | Missing checksum header accepted                 | `if checksum is not None`                                    | RFC 4880 allows omitted checksums                           | Accepted                |
-| F9   | Note     | `read_clearsigned()` | Tab-only lines preserved in signed text          | `ch!= "\t"` check                                            | Matches clearsigned canonical form                          | Accepted                |
-| F10  | Low      | `dearmor()`          | Accepts text before BEGIN and missing blank line | `lines.index(begin)` slices from first match                 | Enforce `start == 0`; currently fails closed                | Accepted                |
-| F11  | Low      | `read_clearsigned()` | Whitespace-only lines after signature accepted   | `if any(line.strip() for line in lines[end + 1:])`           | Reject non-empty suffix lines                               | Accepted                |
-| F12  | Note     | `verify_rsa()`       | PKCS#1 v1.5 padding compared byte-for-byte       | `encoded = b"\x00\x01" + b"\xff" * padding_length`           | Constant-time comparison not required for public validation | Accepted                |
-| F13  | Note     | `verify_dsa()`       | z-truncation matches FIPS 186-4                  | `z = int.from_bytes(digest, "big") >> (len(digest) * 8 - bits)` | Standard-compliant                                          | Accepted                |
+| F1   | High     | `_verify()`          | SHA-1 accepted as a hash algorithm               | `hash_exception="sha1"` bypasses default rejection           | Accepted per decision 0001 for rclone compatibility         | Accepted |
+| F2   | High     | `check_key()`        | DSA keys with p < 2048 accepted                  | `MIN_DSA_BITS = 1024`                                        | Accepted per decision 0001 for legacy rclone releases       | Accepted |
+| F3   | Medium   | `keys()`             | No key revocation check                          | `dearmor()` trusts all keys in the block                     | Accept for 0.1.0; track for later                           | Accepted for 0.1.0; in the roadmap |
+| F4   | Medium   | `install()`          | No protection against older signed releases      | `acquire()` accepts any published version                    | Consider refusing `latest` if older than installed          | To fix before the 0.1.0 tag |
+| F5   | Low      | `check_key()`        | No primality test for p and q                    | `pow(g, q, p)` succeeds for composites                       | Add Miller-Rabin or rely on OS keyring                      | To fix before the 0.1.0 tag, as a unit test |
+| F6   | Low      | `check_subpackets()` | NaN clock skips time checks                      | `now` passed as `float('nan')`                               | Validate finite timestamps; default `time.time()` is safe   | To fix before the 0.1.0 tag |
+| F7   | Note     | `read_signature()`   | No check for subkey binding to primary key       | `keys()` returns all keys independently                      | Documented as trust decision; pin subkey fingerprint        | Not applicable |
+| F8   | Note     | `dearmor()`          | Missing checksum header accepted                 | `if checksum is not None`                                    | RFC 4880 allows omitted checksums                           | Accepted |
+| F9   | Note     | `read_clearsigned()` | Tab-only lines preserved in signed text          | `ch!= "\t"` check                                            | Matches clearsigned canonical form                          | No change needed |
+| F10  | Low      | `dearmor()`          | Accepts text before BEGIN and missing blank line | `lines.index(begin)` slices from first match                 | Enforce `start == 0`; currently fails closed                | To fix before the 0.1.0 tag |
+| F11  | Low      | `read_clearsigned()` | Whitespace-only lines after signature accepted   | `if any(line.strip() for line in lines[end + 1:])`           | Reject non-empty suffix lines                               | To fix before the 0.1.0 tag |
+| F12  | Note     | `verify_rsa()`       | PKCS#1 v1.5 padding compared byte-for-byte       | `encoded = b"\x00\x01" + b"\xff" * padding_length`           | Constant-time comparison not required for public validation | No change needed |
+| F13  | Note     | `verify_dsa()`       | z-truncation matches FIPS 186-4                  | `z = int.from_bytes(digest, "big") >> (len(digest) * 8 - bits)` | Standard-compliant                                          | No change needed |
+| F14  | Low      | `read_state()`       | A corrupt `state.json` stops the manager with a traceback rather than a `ManagerError` | Raised in the follow-up answers; confirmed by the maintainer: `{bad` in `state.json`, then `--status`, prints a `JSONDecodeError` traceback | Raise a `ManagerError` naming the file | To fix before the 0.1.0 tag |
+| F15  | Note     | `net.py`             | TLS certificate verification could not be confirmed without `net.py` | Raised in the follow-up answers | Confirm that certificates are verified | No change needed |
 
 ## Deviations from the standards
 
@@ -103,7 +105,31 @@ Fit for a 0.1.0 release. The module implements strict OpenPGP verification with 
 
 ## Maintainer's response
 
-[Pending maintainer input. Record final dispositions, accepted risks, and resolution commits here.]
+The reviewer's Resolution column held its own proposals, as given to it with the earlier review records. The column now holds the maintainer's decisions, which match the response to GPT-6.2's review of the same commit.
+
+- F1 and F2: accepted, as GPT-6.2's F1 and F2.
+- F3: accepted for 0.1.0, as GPT-6.2's F3; a check of rclone's published key list for a revocation is in `ROADMAP.md`.
+- F4: to fix. `--install` with no version will refuse a "latest" release older than the newest version installed.
+- F5: to fix, as a unit test that the pinned key's p and q are prime and of 1024 and 160 bits.
+- F6: to fix, as GPT-6.2's F11.
+- F7: not applicable. The pinned key is rclone's primary key, `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`, and it signs `SHA256SUMS` directly.
+- F8: accepted. RFC 9580 makes the armor checksum optional, and the signature itself protects the data.
+- F9, F12 and F13 confirm that the code is correct; no change is needed.
+- F10 and F11: to fix, as GPT-6.2's F10 and F12.
+
+Two corrections to the review:
+
+- The abstract says decision 0001 documents and accepts the missing revocation and primality checks. It does not mention them. This response is where they are decided.
+- Ossington-5 was given the earlier review records, so this review is not independent of them. Its findings follow GPT-6.2's closely, and its sections on deviations and accepted risks follow the Claude Opus 5.5 record. In its follow-up answers it said it cannot run code. The Method's "Tests run" line therefore repeats a result from the authoring session, not a run of its own, and its adversarial checks were reasoning about the code, with no inputs executed.
+
+Follow-up answers, given to the maintainer after the review, and checked against the code at the reviewed commit:
+
+- Its own findings, reached from the code: F4, F5, F6, F9, F10, F11 and F12. F1, F2, F3, F7, F8 and F13 were drawn from the earlier review records.
+- The Resolution entries "Accepted per decision 0001" followed draft dispositions written by the authoring session and passed to the reviewer, not a reading of decision 0001, which the reviewer did not have.
+- It reasoned that `read_clearsigned()` lets `\r` or `\x1c` through. That misreads the check at `openpgp.py:385`, which refuses every control character but tab; the unit tests confirm it for eight characters, `\r` and `\x1c` among them.
+- It judged the code compatible with Python 3.7 and later. It needs 3.8: `pow(s, -1, q)` at `openpgp.py:511` is new in 3.8, and `pyproject.toml` requires `>=3.8`.
+- F14, new: confirmed, and to fix before the tag.
+- F15, new: `net.py` opens every URL with `urllib.request.urlopen` and Python's default context, which verifies certificates and host names, and every URL in `manager.yaml` uses `https`. The signature check does not rely on TLS. No change needed.
 
 ## License
 
@@ -115,5 +141,6 @@ This document, *Review of openpgp.py by Ossington-5*, by **Christopher Steel**, 
 
 | Version | Date       | Change         |
 | :------ | :--------- | :------------- |
+| 0.1.2   | 2026-12-05 | The maintainer's response, with the reviewer's follow-up answers and two findings they raised; the Resolution column replaced with the maintainer's decisions |
 | 0.1.1   | 2026-12-05 | Reviewed again at commit `a00481b`, with the reviewer named throughout. The maintainer corrected the reviewer's relation to the author, which read "Same model as the author", gave the full commit hash, and fixed the front matter, list indentation and licence badge |
 | 0.1.0   | 2026-12-05 | First version  |

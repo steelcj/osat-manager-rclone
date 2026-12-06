@@ -15,3 +15,10 @@ SPDX-License-Identifier = "CC-BY-4.0"
 path = ["tests/unit/data/rclone-release-signature.zip"]
 SPDX-FileCopyrightText = "The rclone authors"
 SPDX-License-Identifier = "MIT"
+
+# A review's evidence script is code, though kept with the review records.
+# This one was written by GPT-6.2 (OpenAI) for its review of openpgp.py.
+[[annotations]]
+path = ["lang/en/docs/reviews/evidence/**/*.py"]
+SPDX-FileCopyrightText = "Christopher Steel"
+SPDX-License-Identifier = "GPL-3.0-or-later"
