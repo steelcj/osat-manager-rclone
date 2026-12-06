@@ -16,25 +16,25 @@ Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
 ## Abstract
 
-`manage-rclone` 0.1.0 installs rclone into a user's own account without root, keeps several versions side by side, switches between them, and keeps every verified download so that a version can be restored without a network. Every download is verified against rclone's clearsigned `SHA256SUMS` and against the SHA-256 digest GitHub reports for the asset. This guide describes the manual installation it replaces, how the manager differs and why, the boundary between the manager and rclone, and the commands. Linux on amd64 is tested end to end; macOS and Windows are not yet.
+`manage-rclone` 0.1.0 installs rclone into a user's own account without root, keeps several versions side by side, switches between them, and keeps every verified download so that a version can be restored without a network. Every download is verified against rclone's clearsigned `SHA256SUMS` and against the SHA-256 digest GitHub reports for the asset. This guide describes the manual installation it replaces, how the manager differs and why, the boundary between the manager and rclone, and the commands. Only Linux on amd64 is tested end to end so far.
 
 ## The old implementation
 
-The rootless guides in osat-fluent-rclone-tool install rclone by hand. The user downloads `rclone-v<version>-linux-amd64.zip` and `SHA256SUMS` from `downloads.rclone.org`, checks the archive with `sha256sum -c`, and copies the binary to `~/.local/bin/rclone`. Updates use `rclone selfupdate`.
+The rootless guides in osat-fluent-rclone-tool, chiefly `rclone-rootless-linux-installation-v0.3.1.md`, tested with rclone v1.76.0, install rclone by hand. The user downloads `rclone-v<version>-linux-amd64.zip` and `SHA256SUMS` from `downloads.rclone.org`, checks the archive with `sha256sum -c`, and copies the binary to `~/.local/bin/rclone`. Updates use `rclone selfupdate`.
 
 Three limits follow from this:
 
 - The checksum is compared, but the signature on `SHA256SUMS` is not checked, so the download is not authenticated.
 - One version exists at a time. An update replaces it, and the previous version is gone.
-- `rclone selfupdate` replaces the running binary in place. For stable releases it checks the signed `SHA256SUMS` with a key built into rclone; for beta releases it checks nothing.
+- `rclone selfupdate` replaces the running binary in place, with no earlier version kept. It checks the signed `SHA256SUMS` for stable releases but nothing for betas.
 
 ## The new implementation
 
 `manage-rclone` does one job: it installs, verifies, switches and removes rclone releases in the user's account. Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-0.md`, records the reasoning in full. In summary:
 
-- We verify rclone's signature as published. rclone clearsigns `SHA256SUMS` with a DSA 1024 key over SHA-1, which the manager otherwise refuses. `manager.yaml` pins that key by fingerprint, `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`, and names SHA-1 as its one exception. We considered skipping the signature, as the old implementation does, and rejected it.
+- We verify rclone's signature as published. rclone clearsigns `SHA256SUMS` with a DSA 1024 key over SHA-1. The manager refuses SHA-1 unless `manager.yaml` names it as the pinned key's exception, and pins that key by fingerprint, `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`. We considered skipping the signature, as the old implementation does, and rejected it.
 - We cross-check GitHub's digest for each asset. A compromise of the GitHub release alone, or of the signing key alone, is caught. We considered trusting the digest alone and rejected it, since it would leave one point of trust.
-- We keep each version in its own read-only directory, with a `provenance.json` recording what was verified, and a launcher for each alias. Switching versions rewrites launchers, never binaries.
+- We keep each version in its own read-only directory, with a `provenance.json` recording what was verified, and a launcher for each alias. Switching versions rewrites launchers, never binaries, so the previous version is one `--switch` away.
 - We keep every verified download in an archive. Restoring a removed version re-checks its signature and checksum and makes no network request.
 - We refuse `rclone selfupdate` in the launchers. It would replace a verified binary in place, and its error message advises running it as root, which would succeed and leave the manager's records describing a binary that is no longer there. `manage-rclone --install` does the same job with both checks.
 
@@ -47,10 +47,11 @@ The manager owns, under its install root:
 | `versions/<version>/rclone` | The installed binary, read-only |
 | `versions/<version>/provenance.json` | Version, asset, SHA-256, signing key, GitHub digest, source and time |
 | `archive/<version>/` | The downloaded zip and the clearsigned `SHA256SUMS` that verified it |
+| `staging/` | A version being checked, removed when the install ends |
 | `manager/` | The manager itself, after `--self-install` |
 | `state.json` | The active version, the alias names and the directories the manager created |
 
-and, in its alias directory, only the launchers it wrote. Each launcher starts with the line `Generated by manage-rclone; do not edit.`, and the manager never overwrites or removes a file without it.
+and, in its alias directory, only the launchers it wrote. Each launcher carries the line `Generated by manage-rclone; do not edit.` near its top, and the manager never overwrites or removes a file without it.
 
 | Platform | Install root | Alias directory |
 | :-- | :-- | :-- |
@@ -70,10 +71,16 @@ The aliases are:
 | `rclone-<major>.<minor>`, such as `rclone-1.75` | The newest installed version of that line, or the active one if it is in that line |
 | `manage-rclone` | The manager |
 
+The `rclone` launchers refuse the `selfupdate` subcommand, as described under Update rclone; every other command passes to rclone unchanged.
+
 ## Requirements
 
-- Python 3.8 or later. The manager uses the standard library only.
-- The alias directory on `PATH`. On Linux, check with `command -v manage-rclone` after installing.
+- Python 3.8 or later. The manager uses the standard library only. Tested with Python 3.13.5 on Debian 13.
+- The alias directory on `PATH`. On Linux, check with `command -v manage-rclone` after installing. If it is not found, add `~/.local/bin` to `PATH` in `~/.bashrc`, or `~/.zshrc` for Zsh, and open a new terminal:
+
+  ```bash
+  export PATH="$HOME/.local/bin:$PATH"
+  ```
 - Network access to `github.com` and `api.github.com` for new versions. Restores from the archive need none.
 
 ## Install the manager
@@ -85,7 +92,7 @@ cd ~/areas/development/osat-manager-rclone
 PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 ```
 
-From a release, download the tarball and its `SHA256SUMS` from the repository's releases page, check them, and install. For 0.1.0:
+From a release, download the tarball and its `SHA256SUMS` from the repository's releases page, check them, and install. If the release publishes `SHA256SUMS.asc`, check it with `gpg --verify SHA256SUMS.asc SHA256SUMS` against the maintainer's key before `sha256sum -c`: an unsigned `SHA256SUMS` shows only that the download is intact, not who published it. For 0.1.0:
 
 ```bash
 version=0.1.0
@@ -93,13 +100,14 @@ base="https://github.com/steelcj/osat-manager-rclone/releases/download/v${versio
 cd ~/Downloads
 curl -fLO "${base}/osat-manager-rclone-${version}.tar.gz"
 curl -fLO "${base}/SHA256SUMS"
+curl -fLO "${base}/SHA256SUMS.asc"
+gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS
 tar -xzf "osat-manager-rclone-${version}.tar.gz"
 cd "osat-manager-rclone-${version}"
 PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 ```
 
-If the release also publishes `SHA256SUMS.asc`, check it with `gpg --verify SHA256SUMS.asc SHA256SUMS` against the maintainer's key before unpacking.
 
 Output example:
 
@@ -109,17 +117,24 @@ Output example:
 
 ## Move from a manual install
 
-A manual install leaves the rclone binary at `~/.local/bin/rclone`, where the manager writes its `rclone` launcher. The manager will not overwrite a file it did not write, so the first install stops:
+A manual install leaves the rclone binary at `~/.local/bin/rclone`, where the manager writes its `rclone` launcher. Check for one before installing:
+
+```bash
+command -v rclone
+```
+
+The manager will not overwrite a file it did not write, so with a manual install in place the first install stops:
 
 ```text
 [manage-rclone ERROR] /home/initial/.local/bin/rclone exists and was not written by manage-rclone; it is left alone
 ```
 
-Move the manual binary aside, install, and check that rclone and its remotes work:
+By then the version has been downloaded, verified and installed; only its launchers are missing. Move the manual binary aside and install again, which writes the launchers without a second download, then check that rclone and its remotes work. `hash -r` makes the shell forget where it last found `rclone`:
 
 ```bash
 mv ~/.local/bin/rclone ~/.local/bin/rclone.manual
 manage-rclone --install
+hash -r
 rclone version
 rclone listremotes
 ```
@@ -132,11 +147,11 @@ rm ~/.local/bin/rclone.manual
 
 ## Install and switch versions
 
-Install the latest release, or a named one. Installing makes the version active:
+Install a named release, or the latest. Installing makes the version active, so after these two the latest is active:
 
 ```bash
-manage-rclone --install
 manage-rclone --install 1.75.2
+manage-rclone --install
 ```
 
 Output example:
@@ -169,11 +184,16 @@ alias         rclone  (default)
 alias         manage-rclone  (self)
 ```
 
+`archived` lists the versions whose verified downloads are kept for offline restore. After each alias is the line it follows, or `default` for the active version and `self` for the manager.
+
 Rename an alias. The new name keeps pointing at the same line across switches:
 
 ```bash
 manage-rclone --alias rclone-1.75=r75
+r75 version
 ```
+
+`r75 version` runs rclone 1.75.2.
 
 ## Update rclone
 
@@ -183,14 +203,16 @@ Update with the manager, not with `rclone selfupdate`:
 manage-rclone --install
 ```
 
-The previous version stays installed until it is removed, so switching back is one command. The rclone launchers refuse `selfupdate`, before rclone runs:
+If the latest is already installed, `--install` says so, for example `rclone 1.76.0 is already installed`, and makes it active, so running it is always safe. The previous version stays installed, so switching back is one command; remove it with `--remove` when it is no longer needed, see Remove and restore versions.
+
+The rclone launchers refuse `selfupdate`, before rclone runs:
 
 ```text
 manage-rclone: selfupdate is disabled for rclone installed by manage-rclone.
 Use manage-rclone --install for the latest verified release, or manage-rclone --install VERSION.
 ```
 
-The launcher refuses any argument equal to `selfupdate`, so a path with exactly that name has to be written another way, such as `./selfupdate`. Running the binary under `versions/` by its full path bypasses the launcher; as an ordinary user, `rclone selfupdate` then fails because the binary is read-only. Do not run it as root.
+The launcher refuses any argument equal to `selfupdate`, so a path with exactly that name has to be written another way, such as `./selfupdate`. Running the binary under `versions/` by its full path bypasses the launcher; as an ordinary user, `rclone selfupdate` then fails because the binary is read-only. Do not run it as root: as root it would replace the verified binary with one the manager has not checked, while `--status` and `provenance.json` still describe the old one.
 
 ## Remove and restore versions
 
@@ -200,14 +222,28 @@ Remove a version that is not active. Its verified download stays in the archive:
 manage-rclone --remove 1.75.2
 ```
 
-Installing it again restores it from the archive, with the signature and checksum checked again and no network request:
+The active version cannot be removed:
+
+```text
+[manage-rclone ERROR] rclone 1.76.0 is active; switch to another version first
+```
+
+Installing a removed version again restores it from the archive, with the signature and checksum checked again and no network request:
+
+```bash
+manage-rclone --install 1.75.2
+```
+
+Output example:
 
 ```text
 [manage-rclone] restoring rclone-v1.75.2-linux-amd64.zip from the verified archive, signature and checksum re-checked
 [manage-rclone] installed rclone 1.75.2, verified against the signed SHA256SUMS
 ```
 
-A restore does not check GitHub's digest again, since it makes no network request. The digest was checked when the version was first downloaded, and `provenance.json` records it then.
+A restore does not check GitHub's digest again, since it makes no network request. The digest was checked when the version was first downloaded. The restored version's `provenance.json` records `github_digest` as `null` and `source` as `archive`.
+
+Each archived version takes about 30 MB. In 0.1.0 there is no command to drop one from the archive; `--uninstall` removes the whole archive.
 
 ## Uninstall
 
@@ -217,7 +253,9 @@ Remove everything the manager owns: the versions, the archive, the state, the ma
 manage-rclone --uninstall
 ```
 
-It asks for confirmation; `--yes` skips the question. rclone's configuration and remotes are untouched.
+It asks for confirmation; `--yes` skips the question. rclone's configuration and remotes are untouched. A manual binary moved aside, such as `~/.local/bin/rclone.manual`, is not the manager's and stays; move it back to return to the manual install.
+
+Output example:
 
 ```text
 [manage-rclone] removed /home/initial/.local/share/osat/rclone and every launcher manage-rclone wrote; rclone's own configuration and remotes are untouched
@@ -228,15 +266,17 @@ It asks for confirmation; `--yes` skips the question. rclone's configuration and
 | Platform | 0.1.0 |
 | :-- | :-- |
 | Linux amd64 | Tested end to end in a Debian 13 Incus container, `tests/e2e/linux/` |
-| Linux arm64 | Supported in `manager.yaml`, not yet tested |
-| macOS amd64, arm64 | Supported in `manager.yaml`, not yet tested |
-| Windows amd64 | Supported in `manager.yaml`, launchers covered by unit tests, not yet tested end to end |
+| Linux arm64 | Listed in `manager.yaml`, not yet tested |
+| macOS amd64, arm64 | Listed in `manager.yaml`, not yet tested |
+| Windows amd64 | Listed in `manager.yaml`, launchers covered by unit tests, not yet tested end to end |
 
 ## References
 
 - Decision 0001, `lang/en/docs/decisions/0001--build-manage-rclone-v0-1-0.md`.
 - rclone 1.76.0 source, `cmd/selfupdate/selfupdate.go` and `cmd/selfupdate/verify.go`, https://github.com/rclone/rclone/tree/v1.76.0/cmd/selfupdate, read 2026-12-05.
 - rclone downloads, https://rclone.org/downloads/, read 2026-12-05.
+- The Linux end-to-end run the output examples come from, `tests/e2e/linux/2026-12-05--19-02-24--linux-scenario-run.md`.
+- The manual installation this guide replaces, `lang/en/docs/guides/rclone/rclone-rootless-linux-installation-v0.3.1.md` in osat-fluent-rclone-tool.
 
 ## License
 

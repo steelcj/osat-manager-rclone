@@ -11,5 +11,6 @@
 
 - Other rclone builds: Linux 386, ARM32 and MIPS, the BSDs, Solaris, Plan 9 and Windows arm64.
 - A shared manager package with osat-manager-restic, since the two differ only in their verifier and `manager.yaml`.
+- A command to drop a version from the verified archive, which only `--uninstall` empties in 0.1.0.
 - Keep GitHub's digest in the archive, so that an offline restore can check it again.
 - Adopt a manually installed rclone in place, rather than asking the user to move it aside.
