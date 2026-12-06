@@ -90,7 +90,16 @@ class Manager:
     def read_state(self) -> dict:
         if not self.paths.state.is_file():
             return {"format": 1, "active": None, "aliases": {}}
-        return json.loads(self.paths.state.read_text(encoding="utf-8"))
+        try:
+            state = json.loads(self.paths.state.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            raise ManagerError(f"{self.paths.state} is damaged ({exc}); "
+                               f"restore it, or remove it to start the "
+                               f"state afresh") from None
+        if not isinstance(state, dict):
+            raise ManagerError(f"{self.paths.state} is damaged: it does not "
+                               f"hold a JSON object")
+        return state
 
     def write_state(self, state: dict) -> None:
         self.make_dir(self.paths.root)
@@ -248,6 +257,13 @@ class Manager:
             version = self.net.latest_version(
                 self.manifest["sources"]["latest_release_api"])
             self.log(f"[manage-rclone] latest rclone release: {version}")
+            installed = self.installed()
+            if installed and version_key(version) < version_key(installed[-1]):
+                raise ManagerError(
+                    f"GitHub reports {version} as the latest rclone release, "
+                    f"older than {installed[-1]}, installed here; it is not "
+                    f"installed. To install it anyway, name it: "
+                    f"{self.manifest['tool']['command']} --install {version}")
         version_key(version)
         self.make_dir(self.paths.root)
         if version in self.installed():

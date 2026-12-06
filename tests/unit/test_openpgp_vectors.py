@@ -31,7 +31,7 @@ from pgpcraft import (CREATED, Spec, armor, clearsign, created, issuer_fpr,
 from support import REPO, zip_member
 
 from osat_manager_rclone.manifest import load_manifest
-from osat_manager_rclone.openpgp import (SignatureError, verify,
+from osat_manager_rclone.openpgp import (SignatureError, keys, verify,
                                          verify_clearsigned)
 
 DATA = b"0123abcd  rclone-v1.76.0-linux-amd64.zip\n"
@@ -544,6 +544,97 @@ class FailsClosed(unittest.TestCase):
             with self.subTest(block=label):
                 with self.assertRaises(SignatureError):
                     verify(DATA, good, block, KEY.fingerprint, now=NOW)
+
+
+class ReviewFindings(unittest.TestCase):
+    """Fixes for the findings of the reviews of openpgp.py at a00481b,
+    in lang/en/docs/reviews/; the IDs are GPT-6.2's."""
+
+    def check_clearsigned(self, text):
+        return verify_clearsigned(text, DSA_BLOCK, DSA_KEY.fingerprint,
+                                  now=NOW, hash_exception="sha1")
+
+    def test_f10_armor_must_stand_alone(self):
+        good = sign(DATA, Spec(KEY))
+        verify(DATA, good, BLOCK, KEY.fingerprint, now=NOW)
+        verify(DATA, "\n \n" + good + "\n\n", BLOCK, KEY.fingerprint, now=NOW)
+        for name, text in [("text before", "prefix\n" + good),
+                           ("text after", good + "suffix\n"),
+                           ("no blank line", good.replace("-----\n\n", "-----\n", 1)),
+                           ("header, no blank line",
+                            good.replace("-----\n\n", "-----\nComment: x\n", 1))]:
+            with self.subTest(name):
+                with self.assertRaises(SignatureError):
+                    verify(DATA, text, BLOCK, KEY.fingerprint, now=NOW)
+
+    def test_f10_an_armor_header_before_the_blank_line_is_accepted(self):
+        good = sign(DATA, Spec(KEY)).replace("-----\n\n", "-----\nComment: x\n\n", 1)
+        verify(DATA, good, BLOCK, KEY.fingerprint, now=NOW)
+
+    def test_f11_the_clock_must_be_a_finite_time(self):
+        good = sign(DATA, Spec(KEY))
+        for now in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(now=now):
+                with self.assertRaises(SignatureError) as caught:
+                    verify(DATA, good, BLOCK, KEY.fingerprint, now=now)
+                self.assertIn("finite", str(caught.exception))
+
+    def test_f11_a_signature_expires_at_its_expiry_time(self):
+        hashed = created() + sub(3, (100).to_bytes(4, "big")) + issuer_fpr(KEY)
+        good = sign(DATA, Spec(KEY, hashed=hashed))
+        verify(DATA, good, BLOCK, KEY.fingerprint, now=CREATED + 99)
+        for now in (CREATED + 100, CREATED + 101):
+            with self.subTest(now=now):
+                with self.assertRaises(SignatureError) as caught:
+                    verify(DATA, good, BLOCK, KEY.fingerprint, now=now)
+                self.assertIn("expired", str(caught.exception))
+
+    def test_f12_only_empty_lines_may_follow_the_signature(self):
+        good = clearsign(LINES, Spec(DSA_KEY, hash_alg=2))
+        signed = self.check_clearsigned(good)
+        self.assertEqual(self.check_clearsigned(good + "\n\n"), signed)
+        self.assertEqual(self.check_clearsigned(good.replace("\n", "\r\n")), signed)
+        for name, suffix in [("spaces", " \n"), ("a tab", "\t\n"),
+                             ("a final CR", "\r"), ("text", "unsigned\n")]:
+            with self.subTest(name):
+                with self.assertRaises(SignatureError):
+                    self.check_clearsigned(good + suffix)
+
+    def test_f5_the_pinned_key_is_a_sound_dsa_key(self):
+        """The pinned key is fixed in manager.yaml, so its parameters are
+        checked here rather than on every run: p and q prime, of 1024 and
+        160 bits, q dividing p - 1, and g and y of order q."""
+        [key] = [k for k in keys(RCLONE_KEY["public_key"])
+                 if k.fingerprint == RCLONE_KEY["fingerprint"]]
+        p, q, g, y = key.params
+        self.assertEqual((p.bit_length(), q.bit_length()), (1024, 160))
+        self.assertTrue(probably_prime(p), "p is not prime")
+        self.assertTrue(probably_prime(q), "q is not prime")
+        self.assertEqual((p - 1) % q, 0)
+        self.assertTrue(1 < g < p and pow(g, q, p) == 1)
+        self.assertTrue(1 < y < p and pow(y, q, p) == 1)
+
+
+def probably_prime(n, rounds=64):
+    """Miller-Rabin with fixed random bases: wrong for a composite with
+    probability below 4**-64."""
+    if n < 4:
+        return n in (2, 3)
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d, r = d // 2, r + 1
+    rng = random.Random(n)
+    for _ in range(rounds):
+        x = pow(rng.randrange(2, n - 1), d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = pow(x, 2, n)
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
 
 
 if __name__ == "__main__":

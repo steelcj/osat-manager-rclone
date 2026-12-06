@@ -46,6 +46,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import math
 import time
 from dataclasses import dataclass
 from typing import Iterator, List, Optional, Tuple
@@ -106,14 +107,14 @@ def dearmor(text: str, kind: str) -> bytes:
     begin, end = f"-----BEGIN PGP {kind}-----", f"-----END PGP {kind}-----"
     if lines.count(begin) != 1 or lines.count(end) != 1:
         raise SignatureError(f"expected exactly one armored PGP {kind}")
-    start, stop = lines.index(begin), lines.index(end)
-    if stop < start:
-        raise SignatureError("armor ends before it begins")
-    body = lines[start + 1: stop]
+    if lines[0] != begin or lines[-1] != end:
+        raise SignatureError(f"text outside the armored PGP {kind}")
+    body = lines[1:-1]
     while body and body[0] and ":" in body[0]:          # armor headers
         body.pop(0)
-    if body and body[0] == "":
-        body.pop(0)
+    if not body or body[0] != "":
+        raise SignatureError("armor has no blank line after its headers")
+    body.pop(0)
     checksum = None
     if body and body[-1].startswith("="):
         checksum = body.pop()[1:]
@@ -309,11 +310,13 @@ def check_subpackets(sig: Signature, fingerprint: str, now: float) -> None:
             if len(body) != 4:
                 raise SignatureError("malformed expiration time")
             expires = int.from_bytes(body, "big")
+    if not math.isfinite(now):
+        raise SignatureError("the clock is not a finite time")
     if created is None:
         raise SignatureError("the signature has no hashed creation time")
     if created > now + CLOCK_SKEW:
         raise SignatureError("the signature was made in the future")
-    if expires and created + expires < now:
+    if expires and created + expires <= now:
         raise SignatureError("the signature has expired")
     want = b"\x04" + bytes.fromhex(fingerprint)
     if not hashed_fprs:
@@ -378,7 +381,11 @@ def read_clearsigned(text: str) -> Tuple[List[str], List[str], str]:
                              f"{MAX_CLEARSIGNED} bytes")
     if not text.isascii():
         raise SignatureError("clearsigned message is not ASCII")
-    lines = [ln[:-1] if ln.endswith("\r") else ln for ln in text.split("\n")]
+    # A CR is removed only where it ends a line before LF; any other CR,
+    # including one at the very end, is refused below.
+    parts = text.split("\n")
+    lines = [ln[:-1] if ln.endswith("\r") else ln for ln in parts[:-1]]
+    lines.append(parts[-1])
     # Tab is the only control character a line may hold. A CR is allowed
     # only before LF, removed above; a lone CR, a form feed or a file
     # separator would be one line to gpg but a line break to str.splitlines.
@@ -410,7 +417,7 @@ def read_clearsigned(text: str) -> Tuple[List[str], List[str], str]:
             raise SignatureError("a signed line beginning with a dash is "
                                  "not dash-escaped")
         signed.append(line)
-    if any(line.strip() for line in lines[end + 1:]):
+    if any(lines[end + 1:]):
         raise SignatureError("unsigned data after the signature")
     return hashes, signed, "\n".join(lines[stop:end + 1]) + "\n"
 
