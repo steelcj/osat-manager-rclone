@@ -1,0 +1,17 @@
+version = 1
+
+[[annotations]]
+path = ["lib/**", "tests/**", "scripts/**", "pyproject.toml", "VERSION", "manager.yaml", ".gitattributes", ".editorconfig", ".gitignore", "LICENSE"]
+SPDX-FileCopyrightText = "Christopher Steel"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["lang/**", "tests/e2e/linux/*.md", "README.md", "CHANGELOG.md", "ROADMAP.md", "CONTRIBUTORS.md", "CLAUDE.md", ".uc-repo/**", "REUSE.toml"]
+SPDX-FileCopyrightText = "Christopher Steel"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# rclone's real v1.76.0 SHA256SUMS, kept as a test vector, keeps rclone's licence.
+[[annotations]]
+path = ["tests/unit/data/rclone-release-signature.zip"]
+SPDX-FileCopyrightText = "The rclone authors"
+SPDX-License-Identifier = "MIT"

@@ -5,3 +5,22 @@ All notable changes to this repository are recorded here, in the format of [Keep
 Write entries in the Unreleased section below as work happens. `scripts/cut-release.py` turns that section into a dated version section when a release is cut.
 
 ## [Unreleased]
+
+### Fixed
+
+- A signed line in `SHA256SUMS` holding a lone CR or another control character other than tab is refused. gpg reads such a line as one, while the manager split it into two, so the manager could take a hash from a line a person checking with gpg would read differently. Found by the independent review of `openpgp.py`; it needs content the pinned key signed.
+- An archived asset whose `SHA256SUMS` is missing is refused with a message naming the folder, rather than a Python traceback.
+- The health check runs `rclone version --config` with a file that never exists, because rclone creates its config directory whenever it runs; the first Linux end-to-end run found `~/.config/rclone/` left behind.
+
+### Added
+
+- Decision 0001: build manage-rclone, verifying rclone's DSA and SHA-1 clearsigned `SHA256SUMS` for one pinned key and cross-checking GitHub's asset digests.
+- The plan and kickoff for manage-rclone 0.1.0.
+- Licensing: GPL-3.0-or-later for code and CC BY 4.0 for documentation, in `LICENSE`, `LICENSES/` and `REUSE.toml`.
+- `manager.yaml`: rclone's sources, the pinned DSA signing key with its SHA-1 exception, the GitHub digest check, platforms and install locations.
+- `manage-rclone`, in `lib/osat_manager_rclone/`, ported from osat-manager-restic: install, switch, aliases, remove, offline restore from the verified archive, self-install and uninstall. Verification reads rclone's clearsigned `SHA256SUMS` (DSA, canonical text, SHA-1 only under the pinned key's exception), checks each asset against the signed text alone, and cross-checks GitHub's SHA-256 digest; `provenance.json` records both.
+- An offline unit suite, ported from osat-manager-restic: fake releases built in memory and clearsigned with a throwaway DSA key as rclone signs; rclone's real v1.76.0 `SHA256SUMS`; RSA, DSA and clearsigned vectors, each verdict confirmed with `gpg --verify`, where every difference from gpg is a named policy; truncation and mutation tests; refusals for SHA-1 without the exception, a wrong `Hash:` header, unsigned text before or after the message, dash-escape errors and a GitHub digest that disagrees or is missing.
+- The Linux end-to-end scenario, `tests/e2e_scenario.py`, ported from osat-manager-restic, and `tests/e2e/linux/run-incus.sh`, which runs it as an ordinary user in an Incus container restored to a clean snapshot, with the network cut for the offline step.
+- The rclone launchers refuse `rclone selfupdate`, which would replace a verified binary in place and whose error advises running it as root; they point to `manage-rclone --install`. `manager.yaml` names the refused subcommand.
+- The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
+- `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.
