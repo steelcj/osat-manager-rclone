@@ -8,6 +8,7 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Changed
 
+- `scripts/publish-release.py` publishes unsigned by default. `--sign` signs `SHA256SUMS` and fails if no usable gpg key is available; `--no-sign` remains, naming the default.
 - The usage guide, now `lang/en/docs/guides/usage/using-manage-rclone-v0-1-5.md`, installs the manager from a release with a `SHA256SUMS` check by default. Checking the signature, `SHA256SUMS.asc`, is optional and applies only to releases that publish one. 0.1.0 is unsigned.
 
 ## [0.1.0] - 2026-12-05
