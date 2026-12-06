@@ -6,7 +6,7 @@
 """
 publish-release.py, publish a cut release: build a byte-stable tarball
 for an already-pushed tag, compute SHA256SUMS, optionally GPG-sign the
-checksum file, and publish the artifacts through a provider backend.
+checksum file on request, and publish the artifacts through a provider backend.
 
 This script owns the publishing ceremony only. Cutting stays in
 cut-release.py (bump, changelog roll, commit, tag), and pushing stays a
@@ -42,14 +42,15 @@ Usage:
                                           detected backend
     scripts/publish-release.py --dry-run  everything except publish
     scripts/publish-release.py --backend dir --target DIR
-    scripts/publish-release.py --no-sign  skip GPG even if available
-    scripts/publish-release.py --sign     require GPG, fail if absent
+    scripts/publish-release.py --sign     sign SHA256SUMS with GPG, fail
+                                          if no usable key is available
+    scripts/publish-release.py --no-sign  publish unsigned (the default)
 
 Sequence: guard (tag exists locally, tag:VERSION matches) -> transport
 preflight (tag on remote via ls-remote) -> backend detect and preflight
 -> build tarball twice from `git archive` and refuse on any byte
 difference (the determinism gate, checked on every run, not assumed)
--> SHA256SUMS -> optional GPG detached signature -> publish -> report
+-> SHA256SUMS -> GPG detached signature, with --sign only -> publish -> report
 the release URL.
 
 Refusals: no tag for VERSION (cut first); tag content disagreeing with
@@ -318,22 +319,19 @@ def usable_signing_key() -> str:
 
 
 def maybe_sign(sums_path: Path, mode: str) -> Path:
-    """Detached armored signature of SHA256SUMS. Absence of gpg (or of
-    a usable secret key) must not block publishing; --sign makes
-    absence an error, --no-sign skips entirely. The key is
-    chosen explicitly, so an unusable default key cannot fail the
-    signature after a usable one was found."""
+    """Detached armored signature of SHA256SUMS, with --sign only.
+    Releases are unsigned by default; --sign makes a missing gpg or
+    usable secret key an error. The key is chosen explicitly, so an
+    unusable default key cannot fail the signature after a usable one
+    was found."""
     if mode == "never":
+        log("publishing unsigned (the default; --sign to sign).")
         return None
     key = usable_signing_key() if shutil.which("gpg") else ""
     if not key:
-        if mode == "require":
-            fail("--sign given but no usable gpg secret key is "
-                 "available (none that is unexpired, unrevoked, able to "
-                 "sign and present on this machine).")
-        log("gpg or a usable secret key is unavailable; publishing "
-            "unsigned (allowed, never blocking).")
-        return None
+        fail("--sign given but no usable gpg secret key is "
+             "available (none that is unexpired, unrevoked, able to "
+             "sign and present on this machine).")
     sig = sums_path.with_suffix(sums_path.suffix + ".asc")
     sig.unlink(missing_ok=True)
     result = subprocess.run(
@@ -363,10 +361,11 @@ def main() -> int:
                         help="Destination directory for --backend dir.")
     sign = parser.add_mutually_exclusive_group()
     sign.add_argument("--sign", dest="sign", action="store_const",
-                      const="require", default="auto",
-                      help="Require a GPG signature.")
+                      const="require", default="never",
+                      help="Sign SHA256SUMS with GPG; fail if no usable "
+                           "key is available.")
     sign.add_argument("--no-sign", dest="sign", action="store_const",
-                      const="never", help="Skip GPG signing.")
+                      const="never", help="Publish unsigned (the default).")
     args = parser.parse_args()
 
     version = read_version()
