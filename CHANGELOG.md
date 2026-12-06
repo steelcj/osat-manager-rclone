@@ -8,6 +8,11 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 
 ### Fixed
 
+- After GPT-6.2's review of the manager at `0361ba4`, in `lang/en/docs/reviews/`:
+  - The shell launchers quote every path and message with `shlex.quote`, so an install root holding `'` no longer breaks them.
+  - A version or alias name with a trailing newline is refused: the checks use `fullmatch`.
+  - Archived downloads and launchers are written to a new file and renamed into place, so an interrupted write leaves no partial file.
+  - A symlink at a launcher's path is refused rather than followed, and protecting or unprotecting a tree never changes what a symlink in it points to.
 - After the reviews of `openpgp.py` by GPT-6.2 and Ossington-5, in `lang/en/docs/reviews/`:
   - `--install` with no version refuses a "latest" release older than the newest version installed, naming the command that installs it anyway.
   - Armor must stand alone, with a blank line after its headers; text before or after it is refused.
@@ -31,4 +36,6 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - The rclone launchers refuse `rclone selfupdate`, which would replace a verified binary in place and whose error advises running it as root; they point to `manage-rclone --install`. `manager.yaml` names the refused subcommand.
 - The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
 - A template for security review records, in `lang/en/docs/reviews/`, and records of three reviews of `openpgp.py`: by Claude Opus 5.5 at `1f0c836`, and by GPT-6.2 (OpenAI) and Ossington-5 (Augure) at `a00481b`, with the maintainer's responses, and GPT-6.2's evidence script and its output, the script under GPL-3.0-or-later.
+- GPT-6.2's second review, of `openpgp.py` and `manager.py` at `0361ba4`, with its evidence, the maintainer's response and the reviewer's follow-up.
+- `SECURITY.md`, the procedure for withdrawing trust from rclone's signing key.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.

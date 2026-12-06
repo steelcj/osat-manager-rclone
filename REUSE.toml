@@ -6,7 +6,7 @@ SPDX-FileCopyrightText = "Christopher Steel"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]
-path = ["lang/**", "tests/e2e/linux/*.md", "README.md", "CHANGELOG.md", "ROADMAP.md", "CONTRIBUTORS.md", "CLAUDE.md", ".uc-repo/**", "REUSE.toml"]
+path = ["lang/**", "tests/e2e/linux/*.md", "README.md", "CHANGELOG.md", "ROADMAP.md", "SECURITY.md", "CONTRIBUTORS.md", "CLAUDE.md", ".uc-repo/**", "REUSE.toml"]
 SPDX-FileCopyrightText = "Christopher Steel"
 SPDX-License-Identifier = "CC-BY-4.0"
 

@@ -108,7 +108,10 @@ def protect(path: Path) -> None:
 
 def _read_only(path: Path) -> None:
     """Owner-only and read-only: 0o500 for directories and executables,
-    0o400 for other files. On Windows, the read-only attribute."""
+    0o400 for other files. On Windows, the read-only attribute. A symlink
+    is left alone, so nothing outside the tree is ever changed."""
+    if path.is_symlink():
+        return
     if os.name == "nt":
         if path.is_file():
             path.chmod(stat.S_IREAD)
@@ -123,6 +126,8 @@ def unprotect(path: Path) -> None:
         return
     items = [path] + (sorted(path.rglob("*")) if path.is_dir() else [])
     for item in items:
+        if item.is_symlink():                # never change what it points to
+            continue
         mode = item.stat().st_mode
         item.chmod(mode | stat.S_IWRITE | stat.S_IREAD |
                    (stat.S_IEXEC if item.is_dir() else 0))

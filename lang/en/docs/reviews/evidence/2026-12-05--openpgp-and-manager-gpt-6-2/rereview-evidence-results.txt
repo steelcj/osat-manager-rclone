@@ -1,0 +1,35 @@
+Python 3.13.5
+Source digests 964f4b4c4df888eaa420d7e36c9c3a90c874b91fc43e1dafaab247936e7a8b42 3a30322f2520ac691bd5b945d348c1853022053ddf08f097e947b27f60ed516e
+crypto 1 8 PASS
+modified signed text PASS (rejected)
+manager checksum PASS
+modified asset PASS (rejected)
+unsigned prefix PASS (rejected)
+unsigned suffix PASS (rejected)
+crypto 1 9 PASS
+modified signed text PASS (rejected)
+manager checksum PASS
+modified asset PASS (rejected)
+unsigned prefix PASS (rejected)
+unsigned suffix PASS (rejected)
+crypto 1 10 PASS
+modified signed text PASS (rejected)
+manager checksum PASS
+modified asset PASS (rejected)
+unsigned prefix PASS (rejected)
+unsigned suffix PASS (rejected)
+crypto 17 2 PASS
+modified signed text PASS (rejected)
+SHA1 without exception PASS (rejected)
+manager checksum PASS
+modified asset PASS (rejected)
+unsigned prefix PASS (rejected)
+unsigned suffix PASS (rejected)
+crypto 17 8 PASS
+modified signed text PASS (rejected)
+manager checksum PASS
+modified asset PASS (rejected)
+unsigned prefix PASS (rejected)
+unsigned suffix PASS (rejected)
+apostrophe launcher shell syntax exit 2
+All assertions passed
