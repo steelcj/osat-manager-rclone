@@ -23,4 +23,5 @@ Write entries in the Unreleased section below as work happens. `scripts/cut-rele
 - The Linux end-to-end scenario, `tests/e2e_scenario.py`, ported from osat-manager-restic, and `tests/e2e/linux/run-incus.sh`, which runs it as an ordinary user in an Incus container restored to a clean snapshot, with the network cut for the offline step.
 - The rclone launchers refuse `rclone selfupdate`, which would replace a verified binary in place and whose error advises running it as root; they point to `manage-rclone --install`. `manager.yaml` names the refused subcommand.
 - The usage guide, `lang/en/docs/guides/usage/using-manage-rclone-v0-1-2.md`, including moving from a manual install and updating without `selfupdate`; a README with the platform status; the roadmap.
+- A template for security review records, and the record of the first review of `openpgp.py`, in `lang/en/docs/reviews/`.
 - `CLAUDE.md`, the automa documents under `lang/en/docs/automa/`, `pyproject.toml`, `.editorconfig` and `.gitattributes`.

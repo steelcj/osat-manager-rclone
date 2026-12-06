@@ -49,6 +49,7 @@ The unit suite runs offline. The end-to-end run needs an Incus container with a 
 | `scripts/` | The release scripts |
 | `lang/en/docs/decisions/` | Decision records |
 | `lang/en/docs/sessions/` | Plans, kickoffs and session reports |
+| `lang/en/docs/reviews/` | Security review records, and their template |
 | `lang/en/docs/automa/` | The standing rules for documents |
 | `lang/en/docs/guides/` | Usage and release guides |
 
