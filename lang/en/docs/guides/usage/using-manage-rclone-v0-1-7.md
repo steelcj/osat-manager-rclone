@@ -1,22 +1,22 @@
 ---
 title: Using manage-rclone
 description: How manage-rclone installs, verifies, switches, restores and removes rclone in a user's own account, how it replaces a manual install and rclone selfupdate, and what it leaves alone.
-version: 0.1.6
+version: 0.1.7
 status: provisional
-path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-6.md
+path: lang/en/docs/guides/usage/using-manage-rclone-v0-1-7.md
 date: 2026-12-06
 language: en-CA
 ---
 
 # Using manage-rclone
 
-Version: 0.1.6
+Version: 0.1.7
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
 ## Abstract
 
-`manage-rclone` 0.1.1 installs rclone into a user's own account without root, keeps several versions side by side, switches between them, and keeps every verified download so that a version can be restored without a network. Every download is verified against rclone's clearsigned `SHA256SUMS` and against the SHA-256 digest GitHub reports for the asset. This guide describes the manual installation it replaces, how the manager differs and why, the boundary between the manager and rclone, and the commands. Only Linux on amd64 is tested end to end so far.
+`manage-rclone` 0.1.2 installs rclone into a user's own account without root, keeps several versions side by side, switches between them, and keeps every verified download so that a version can be restored without a network. Every download is verified against rclone's clearsigned `SHA256SUMS` and against the SHA-256 digest GitHub reports for the asset. This guide describes the manual installation it replaces, how the manager differs and why, the boundary between the manager and rclone, and the commands. Only Linux on amd64 is tested end to end so far.
 
 ## The old implementation
 
@@ -95,7 +95,7 @@ PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 From a release, download the tarball and its `SHA256SUMS` from the repository's releases page, check the tarball against `SHA256SUMS`, and install:
 
 ```bash
-version=0.1.1
+version=0.1.2
 base="https://github.com/steelcj/osat-manager-rclone/releases/download/v${version}"
 cd ~/Downloads
 curl -fLO "${base}/osat-manager-rclone-${version}.tar.gz"
@@ -109,10 +109,10 @@ PYTHONPATH=lib python3 -m osat_manager_rclone --self-install
 Output example:
 
 ```text
-[manage-rclone] installed manage-rclone 0.1.1 into /home/initial/.local/share/osat/rclone/manager
+[manage-rclone] installed manage-rclone 0.1.2 into /home/initial/.local/share/osat/rclone/manager
 ```
 
-The checksum shows that the download is intact, not who published it. To check who published it as well, verify the signature before `sha256sum -c`. This is optional, and works only for a release that publishes `SHA256SUMS.asc`. Releases are unsigned by default; 0.1.0 and 0.1.1 have no signature. It needs the maintainer's public key in your keyring:
+The checksum shows that the download is intact, not who published it. To check who published it as well, verify the signature before `sha256sum -c`. This is optional, and works only for a release that publishes `SHA256SUMS.asc`. Releases are unsigned by default, and none so far has a signature. It needs the maintainer's public key in your keyring:
 
 ```bash
 curl -fLO "${base}/SHA256SUMS.asc"
@@ -198,7 +198,7 @@ manage-rclone --status
 Output example:
 
 ```text
-manage-rclone 0.1.1
+manage-rclone 0.1.2
 install root  /home/initial/.local/share/osat/rclone
 aliases in    /home/initial/.local/bin
 active        1.75.2
@@ -269,7 +269,7 @@ Output example:
 
 A restore does not check GitHub's digest again, since it makes no network request. The digest was checked when the version was first downloaded. The restored version's `provenance.json` records `github_digest` as `null` and `source` as `archive`.
 
-Each archived version takes about 30 MB. In 0.1.1 there is no command to drop one from the archive; `--uninstall` removes the whole archive.
+Each archived version takes about 30 MB. In 0.1.2 there is no command to drop one from the archive; `--uninstall` removes the whole archive.
 
 ## Uninstall
 
@@ -289,7 +289,7 @@ Output example:
 
 ## Platform status
 
-| Platform | 0.1.1 |
+| Platform | 0.1.2 |
 | :-- | :-- |
 | Linux amd64 | Tested end to end in a Debian 13 Incus container, `tests/e2e/linux/` |
 | Linux arm64 | Listed in `manager.yaml`, not yet tested |
@@ -314,6 +314,7 @@ This document, *Using manage-rclone*, by **Christopher Steel**, with AI assistan
 
 | Version | Date       | Change |
 | :------ | :--------- | :----- |
+| 0.1.7   | 2026-12-06 | Follows manage-rclone 0.1.2: the install example, output examples and platform table name 0.1.2, and the signature note no longer lists versions |
 | 0.1.6   | 2026-12-06 | Follows manage-rclone 0.1.1: the install example, output examples and platform table name 0.1.1, and releases are unsigned by default |
 | 0.1.5   | 2026-12-06 | Installing the manager from a release checks `SHA256SUMS` by default; the signature check is an optional step for releases that publish `SHA256SUMS.asc` |
 | 0.1.4   | 2026-12-06 | Installing the manager from a release covers signed and unsigned releases: the signature check applies only when `SHA256SUMS.asc` is published, and 0.1.0 is unsigned |
