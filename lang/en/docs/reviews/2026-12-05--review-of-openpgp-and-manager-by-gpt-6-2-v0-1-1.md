@@ -1,16 +1,16 @@
 ---
 title: Review of OpenPGP and manager by GPT-6.2
 description: Remediation and integration review of the supplied revised openpgp.py and manager.py, commit unconfirmed, fit once named conditions are resolved.
-version: 0.1.0
+version: 0.1.1
 status: provisional
-path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-and-manager-by-gpt-6-2-v0-1-0.md
+path: lang/en/docs/reviews/2026-12-05--review-of-openpgp-and-manager-by-gpt-6-2-v0-1-1.md
 date: 2026-12-05
 language: en-CA
 ---
 
 # Review of OpenPGP and manager by GPT-6.2
 
-Version: 0.1.0
+Version: 0.1.1
 Status: Draft
 Style Guide: style-guide--technical-documentation-for-technologists-v0-5-0
 
@@ -69,31 +69,31 @@ Severity is critical, high, medium, low or note. The severity column is the revi
 
 | ID | Severity | Location | Finding | Reproducer | Suggested fix | Resolution |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| F1 | medium | openpgp.py:58–62,475–478 | Legacy SHA-1 exception; reduced from high | Synthetic SHA-1 accepted only with exception | Document publisher-specific exception and withdrawal plan | Pending maintainer |
-| F2 | medium | openpgp.py:71–72,446–450 | Legacy DSA strength; reduced from high | 1024-bit DSA synthetic fixture accepted | Authenticate actual key; document compatibility risk | Pending maintainer |
-| F3 | medium | manager.py:143–151; openpgp.py:233–236 | No intrinsic key lifecycle; reduced from high | Inspect key packet selection and caller trust record | Establish trusted manifest distribution and emergency key withdrawal | Pending maintainer |
-| F4 | low | manager.py:255–272 | Automatic downgrade guard only compares currently installed versions; reduced from high | Static trace: empty installed list or removed newer version | Document explicit rollback; persistent floor if threat model requires | Pending maintainer |
-| F5 | low | openpgp.py:440–450 | Incomplete mathematical key validation; reduced from medium | Inspect missing primality and RSA parameter checks | Independently validate provisioned key parameters | Pending maintainer |
-| F6 | low | openpgp.py:156–164,440–450 | No explicit maximum crypto operand sizes; reduced from medium | MPI length allows 65,535 bits; expensive work follows pin match | Bound operands or document trusted-key provisioning constraints | Pending maintainer |
-| F7 | note | openpgp.py:227–230,462 | SHA-1 v4 fingerprint sole pin; reduced from medium | Static inspection; no substitution demonstrated | Optional independently provisioned SHA-256 pin | Pending maintainer |
-| F8 | note | manager.py:143–151; openpgp.py:475–478 | Exception bound to key record in caller; reduced from medium | Synthetic SHA-1 rejection without exception | Confirm trusted manifest loading; no verifier redesign required | Pending maintainer |
-| F9 | note | openpgp.py:341–350,484; manager.py:36 | Detached API memory concern not active in manager; reduced from medium | Static import and call trace | Incremental hashing if detached API retained | Pending maintainer |
-| F10 | low | openpgp.py:97–131 | Original armor boundary defect corrected | Evidence script rejects surrounding text and missing separator | No further fix required for original defect | Pending maintainer |
-| F11 | low | openpgp.py:313–320 | Original clock defect corrected | Evidence script rejects NaN and exact expiration | No further fix required for original defect | Pending maintainer |
-| F12 | low | openpgp.py:374–422 | Original clearsigned suffix defect corrected | Evidence script rejects whitespace suffix and terminal bare CR | No further fix required for original defect | Pending maintainer |
-| F13 | note | openpgp.py:56–79 | Limited algorithm scope | Static supported algorithm list | Document migration plan | Pending maintainer |
-| F14 | note | openpgp.py:363–371; manager.py:212–224,272–295 | Acquisition fails closed in source; complete CLI unverified | Static control-flow trace | Verify CLI never falls back on failure | Pending maintainer |
-| F15 | medium | manager.py:387–396 | Unsafe POSIX shell quoting | Evidence script generates apostrophe path; sh -n exit 2 | Use shlex.join and quote all generated shell literals | Pending maintainer |
-| F16 | medium | manager.py:372–386 | Windows batch argument handling, provisional | Static inspection of %* expansion; no Windows execution | Test metacharacters and argument fidelity or use safer launcher | Pending maintainer |
-| F17 | medium | manager.py:398–407 | Launcher writes may follow symlinks | Static inspection: dangling symlink can evade exists check | Reject symlinks; secure temporary files and atomic promotion | Pending maintainer |
-| F18 | medium | manager.py:90–113,409–441,487–497 | Persisted state schema and path validation incomplete | Static trace of unvalidated aliases and created_dirs | Validate schema, paths and ownership before use | Pending maintainer |
-| F19 | medium | manager.py:111–113,273–299,409–441 | No visible locking; predictable staging and state temp paths | Static concurrent-operation analysis; not reproduced | Serialize mutations and use unique staging | Pending maintainer |
-| F20 | low | manager.py:194–195,232–237 | Unbounded archived reads and decompression | Static read_bytes and ZIP read inspection | Bound archive files and extracted member sizes | Pending maintainer |
-| F21 | low | manager.py:115–121,269–271,306–313 | Existing binaries activated without re-verification | Static installed/switch trace | Document trust boundary; provide integrity-check operation | Pending maintainer |
-| F22 | low | manager.py:459–485 | Non-transactional self-installation | Static trace: remove before copy | Stage and validate before replacing existing manager | Pending maintainer |
-| F23 | note | manager.py:39–59,331 | Regex match with dollar permits final newline | Python regex semantics; static inspection | Use fullmatch for version and alias validation | Pending maintainer |
-| F24 | note | manager.py:351–360 | Ownership inferred from text marker | Static inspection of owns method | Stronger ownership record and safe path checks | Pending maintainer |
-| F25 | note | manager.py:218–223 | Non-transactional archive creation | Static sequential write trace | Stage and atomically promote complete archive | Pending maintainer |
+| F1 | medium | openpgp.py:58–62,475–478 | Legacy SHA-1 exception; reduced from high | Synthetic SHA-1 accepted only with exception | Document publisher-specific exception and withdrawal plan | Accepted |
+| F2 | medium | openpgp.py:71–72,446–450 | Legacy DSA strength; reduced from high | 1024-bit DSA synthetic fixture accepted | Authenticate actual key; document compatibility risk | Accepted |
+| F3 | medium | manager.py:143–151; openpgp.py:233–236 | No intrinsic key lifecycle; reduced from high | Inspect key packet selection and caller trust record | Establish trusted manifest distribution and emergency key withdrawal | Accepted for 0.1.0; in the roadmap |
+| F4 | low | manager.py:255–272 | Automatic downgrade guard only compares currently installed versions; reduced from high | Static trace: empty installed list or removed newer version | Document explicit rollback; persistent floor if threat model requires | Accepted |
+| F5 | low | openpgp.py:440–450 | Incomplete mathematical key validation; reduced from medium | Inspect missing primality and RSA parameter checks | Independently validate provisioned key parameters | Fixed in `0361ba4`, as a unit test |
+| F6 | low | openpgp.py:156–164,440–450 | No explicit maximum crypto operand sizes; reduced from medium | MPI length allows 65,535 bits; expensive work follows pin match | Bound operands or document trusted-key provisioning constraints | Accepted |
+| F7 | note | openpgp.py:227–230,462 | SHA-1 v4 fingerprint sole pin; reduced from medium | Static inspection; no substitution demonstrated | Optional independently provisioned SHA-256 pin | Accepted |
+| F8 | note | manager.py:143–151; openpgp.py:475–478 | Exception bound to key record in caller; reduced from medium | Synthetic SHA-1 rejection without exception | Confirm trusted manifest loading; no verifier redesign required | Accepted |
+| F9 | note | openpgp.py:341–350,484; manager.py:36 | Detached API memory concern not active in manager; reduced from medium | Static import and call trace | Incremental hashing if detached API retained | Accepted |
+| F10 | low | openpgp.py:97–131 | Original armor boundary defect corrected | Evidence script rejects surrounding text and missing separator | No further fix required for original defect | Fixed in `0361ba4` |
+| F11 | low | openpgp.py:313–320 | Original clock defect corrected | Evidence script rejects NaN and exact expiration | No further fix required for original defect | Fixed in `0361ba4` |
+| F12 | low | openpgp.py:374–422 | Original clearsigned suffix defect corrected | Evidence script rejects whitespace suffix and terminal bare CR | No further fix required for original defect | Fixed in `0361ba4` |
+| F13 | note | openpgp.py:56–79 | Limited algorithm scope | Static supported algorithm list | Document migration plan | Accepted |
+| F14 | note | openpgp.py:363–371; manager.py:212–224,272–295 | Acquisition fails closed in source; complete CLI unverified | Static control-flow trace | Verify CLI never falls back on failure | Accepted |
+| F15 | medium | manager.py:387–396 | Unsafe POSIX shell quoting | Evidence script generates apostrophe path; sh -n exit 2 | Use shlex.join and quote all generated shell literals | Fixed in `e8398a3` |
+| F16 | medium | manager.py:372–386 | Windows batch argument handling, provisional | Static inspection of %* expansion; no Windows execution | Test metacharacters and argument fidelity or use safer launcher | Accepted for 0.1.0; in the roadmap |
+| F17 | medium | manager.py:398–407 | Launcher writes may follow symlinks | Static inspection: dangling symlink can evade exists check | Reject symlinks; secure temporary files and atomic promotion | Fixed in `e8398a3` |
+| F18 | medium | manager.py:90–113,409–441,487–497 | Persisted state schema and path validation incomplete | Static trace of unvalidated aliases and created_dirs | Validate schema, paths and ownership before use | Accepted |
+| F19 | medium | manager.py:111–113,273–299,409–441 | No visible locking; predictable staging and state temp paths | Static concurrent-operation analysis; not reproduced | Serialize mutations and use unique staging | Accepted for 0.1.0; in the roadmap |
+| F20 | low | manager.py:194–195,232–237 | Unbounded archived reads and decompression | Static read_bytes and ZIP read inspection | Bound archive files and extracted member sizes | Accepted |
+| F21 | low | manager.py:115–121,269–271,306–313 | Existing binaries activated without re-verification | Static installed/switch trace | Document trust boundary; provide integrity-check operation | Accepted |
+| F22 | low | manager.py:459–485 | Non-transactional self-installation | Static trace: remove before copy | Stage and validate before replacing existing manager | Accepted for 0.1.0; in the roadmap |
+| F23 | note | manager.py:39–59,331 | Regex match with dollar permits final newline | Python regex semantics; static inspection | Use fullmatch for version and alias validation | Fixed in `e8398a3` |
+| F24 | note | manager.py:351–360 | Ownership inferred from text marker | Static inspection of owns method | Stronger ownership record and safe path checks | Accepted |
+| F25 | note | manager.py:218–223 | Non-transactional archive creation | Static sequential write trace | Stage and atomically promote complete archive | Fixed in `e8398a3` |
 
 ## Deviations from the standards
 
@@ -129,7 +129,32 @@ Required for a controlled Linux release: fix F15; authenticate and validate the 
 
 ## Maintainer's response
 
-Pending. The maintainer is to record the disposition of each F1–F25 finding and the fixing commits or reasons for acceptance. No acceptance or commit has been inferred from the supplied files.
+Four of the new findings are fixed in `e8398a3`; the rest are accepted, three of them only for 0.1.0, with the work in `ROADMAP.md`. F1 to F14 keep the dispositions recorded in the response to the first review. The Resolution column records each decision.
+
+Fixed in `e8398a3`, each with a unit test that fails without its fix:
+
+- F15. The shell launchers quote every literal with `shlex.quote`. The reviewer's script now gives `sh -n` exit 0 for the apostrophe path, so its final assertion, written to show the defect, fails as intended; its 31 signature checks still pass.
+- F17. A symlink at a launcher's path is refused, never followed, and launchers are written to a new file and renamed into place. Testing this found that `protect` and `unprotect` in `platforms.py` followed symlinks inside a tree; they now skip them, so they never change a file outside it.
+- F23. Versions and alias names are checked with `fullmatch`, so a trailing newline is refused.
+- F25. Archived files are written to a new file and renamed into place, so an interrupted write leaves the old file or none, never part of one.
+
+Accepted:
+
+- F4. Rolling back is a deliberate act in a manager that keeps versions side by side: `--install VERSION` names it, and removing a version is the user's own act. The guard covers the automatic path; a persistent floor is not adopted.
+- F14. `cli.main` turns a `ManagerError` into a message and exit 1; any other exception ends the process with a traceback and a non-zero exit. The signature and digest are checked before anything is staged or unpacked, so a failure installs nothing. The unit suite and the Linux end-to-end run show it.
+- F16. Windows is listed in `manager.yaml` but not claimed tested; the README says so. A test of the launchers' argument handling with cmd metacharacters is in `ROADMAP.md`, with the Windows end-to-end run.
+- F18, F20, F21 and F24. `state.json`, the archive, the installed binaries and the launchers live in the user's own directories. Whoever can change them already controls the account, and could change the launchers or the shell's `PATH` as easily. Within that boundary: a damaged `state.json` is reported plainly since `0361ba4`; archived files were downloaded under the 256 MiB cap and are verified again before use, and a zip is unpacked only after its SHA-256 matches the signed `SHA256SUMS`; installed binaries are read-only, with their provenance recorded; and the launcher marker is the manager's ownership rule by design, with symlinks never counted as owned.
+- F19 and F22. Two runs at once, and an interrupted self-install, are reliability risks, not trust risks; re-running the self-install from the release recovers. A lock and a staged self-install are in `ROADMAP.md`.
+
+The release conditions in the verdict:
+
+- F15 is fixed.
+- The actual pinned key was authenticated before it was pinned: its fingerprint matched both the DNS TXT record of `key.rclone.org` and keyserver.ubuntu.com, as the survey table in decision 0001 records, and `manager.yaml` names https://rclone.org/KEYS as the key's source. Its parameters are checked by the unit test added for F5.
+- `manager.yaml` ships inside the manager's package and is read from there; the manifest loader, `manifest.py`, was not part of this review and remains outside it.
+- A real upstream release is tested: rclone's own v1.76.0 `SHA256SUMS` is a unit vector, and the Linux end-to-end run on `e8398a3`, `tests/e2e/linux/2026-12-05--22-13-11--linux-scenario-run.md`, downloads, verifies, installs, removes and restores real 1.75.2 and 1.76.0 releases, all 24 checks passing.
+- `net.py` opens every URL with `urllib.request.urlopen` and Python's default context, which verifies certificates and host names. `net.py` and `platforms.py` were not part of this review.
+
+The maintainer ran the reviewer's evidence script against the files at `0361ba4`, on Linux x86-64 with Python 3.12.3 and cryptography 41.0.7; its output was identical but for the Python line.
 
 ## License
 
@@ -141,4 +166,5 @@ This document, *Review of OpenPGP and manager by GPT-6.2*, by **GPT-6.2 (OpenAI)
 
 | Version | Date | Change |
 | :------ | :--------- | :----- |
+| 0.1.1 | 2026-12-05 | The maintainer's response, and the Resolution column filled in |
 | 0.1.0 | 2026-12-05 | First version of separate remediation and integration review; retains finding identifiers F1–F14 and adds F15–F25. The maintainer added the commit and the evidence location, and fixed the findings table's separator row |
