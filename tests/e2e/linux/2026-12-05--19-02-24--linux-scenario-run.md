@@ -2,13 +2,13 @@
 
 Result: passed
 
-Started 2026-12-05T23:41:50Z, finished 2026-12-05T23:42:25Z, in the Incus container osat-rclone-deb13, restored to its clean snapshot before and after the run.
+Started 2026-12-06T00:02:25Z, finished 2026-12-06T00:03:11Z, in the Incus container osat-rclone-deb13, restored to its clean snapshot before and after the run.
 
 ```text
 Instance: osat-rclone-deb13, restored to snapshot 'clean'
 Image: Debian GNU/Linux 13 (trixie), base image 82dd585181f0
 Python: Python 3.13.5, user tester (uid 1500), not root
-Commit: 5807690
+Commit: b4ef1c8
 == snapshot
 PASS  recorded 3 entries in the clean account
 == install-manager
@@ -111,6 +111,20 @@ PASS  an installed binary cannot be deleted
     - go/linking: static
     - go/tags: none
 PASS  rclone still runs
+  $ /home/tester/.local/bin/rclone selfupdate
+    manage-rclone: selfupdate is disabled for rclone installed by manage-rclone.
+    Use manage-rclone --install for the latest verified release, or manage-rclone --install VERSION.
+PASS  rclone selfupdate is refused by the launcher, pointing to the manager
+  $ /home/tester/.local/bin/rclone version --config /tmp/e2e-rclone.conf
+    rclone v1.76.0
+    - os/version: debian 13.8 (64 bit)
+    - os/kernel: 7.0.0-43-generic (x86_64)
+    - os/type: linux
+    - os/arch: amd64
+    - go/version: go1.27.3
+    - go/linking: static
+    - go/tags: none
+PASS  rclone is unchanged
 == remove
   $ /home/tester/.local/bin/manage-rclone --remove 1.75.2
     [manage-rclone] removed rclone 1.75.2; its verified archive is kept
